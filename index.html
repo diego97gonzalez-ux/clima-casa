@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Control de Humedad</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 20px; padding-top: max(20px, env(safe-area-inset-top)); background: var(--bg); color: var(--text); max-width: 480px; margin-inline: auto; }
+    .banner { border-radius: 20px; padding: 24px; text-align: center; margin-bottom: 18px; transition: background 0.3s; }
+    .banner.abrir { background: linear-gradient(135deg, #059669, #10b981); }
+    .banner.cerrar { background: linear-gradient(135deg, #b91c1c, #ef4444); }
+    .banner.espera { background: #334155; }
+    .banner h1 { margin: 0 0 8px; font-size: 1.8rem; }
+    .banner p { margin: 0; font-size: 0.95rem; opacity: 0.92; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .metric { display: flex; justify-content: space-between; margin: 8px 0; font-size: 0.95rem; }
+    .metric strong { font-size: 1.05rem; }
+    .footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 12px; }
+    button { width: 100%; padding: 14px; border: none; border-radius: 12px; background: #3b82f6; color: white; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:disabled { background: #334155; color: var(--muted); }
+  </style>
+
+  <!-- OneSignal SDK v16 -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "YyunVo3iuoe1ZvUbDuPqNM4n1VXf5DzPoSbkDPGb",
+        serviceWorkerParam: { scope: "/clima-casa/" },
+        serviceWorkerPath: "clima-casa/OneSignalSDKWorker.js"
+      });
+    });
+  </script>
+</head>
+<body>
+
+  <div id="banner" class="banner espera">
+    <h1 id="estado">Cargando...</h1>
+    <p id="motivo">Conectando con los sensores</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>🏠 Interior</h2>
+      <div class="metric"><span>Temp</span><strong id="in-temp">-- °C</strong></div>
+      <div class="metric"><span>Hum. Rel.</span><strong id="in-hr">-- %</strong></div>
+      <div class="metric"><span>Hum. Abs.</span><strong id="in-ha">-- g/m³</strong></div>
+      <div class="metric"><span>Rocío</span><strong id="in-rocio">-- °C</strong></div>
+    </div>
+    <div class="card">
+      <h2>🌤️ Exterior</h2>
+      <div class="metric"><span>Temp</span><strong id="out-temp">-- °C</strong></div>
+      <div class="metric"><span>Hum. Rel.</span><strong id="out-hr">-- %</strong></div>
+      <div class="metric"><span>Hum. Abs.</span><strong id="out-ha">-- g/m³</strong></div>
+      <div class="metric"><span>Rocío</span><strong id="out-rocio">-- °C</strong></div>
+    </div>
+  </div>
+
+  <button id="btn-notif">Activar notificaciones push</button>
+  <div class="footer" id="actualizado">Última actualización: --</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const app = initializeApp({
+      databaseURL: "https://control-humedad-2431e-default-rtdb.europe-west1.firebasedatabase.app" // Ej: https://control-humedad-default-rtdb.europe-west1.firebasedatabase.app
+    });
+    const db = getDatabase(app);
+
+    onValue(ref(db, "clima"), (snapshot) => {
+      const d = snapshot.val();
+      if (!d) return;
+
+      const banner = document.getElementById("banner");
+      banner.className = "banner " + (d.recomendar_abrir ? "abrir" : "cerrar");
+      document.getElementById("estado").textContent = d.recomendar_abrir ? "ABRIR VENTANAS" : "MANTENER CERRADO";
+      document.getElementById("motivo").textContent = d.motivo || "";
+
+      document.getElementById("in-temp").textContent = `${d.interior.temp.toFixed(1)} °C`;
+      document.getElementById("in-hr").textContent = `${d.interior.hr} %`;
+      document.getElementById("in-ha").textContent = `${d.interior.ha.toFixed(1)} g/m³`;
+      document.getElementById("in-rocio").textContent = `${d.interior.rocio.toFixed(1)} °C`;
+
+      document.getElementById("out-temp").textContent = `${d.exterior.temp.toFixed(1)} °C`;
+      document.getElementById("out-hr").textContent = `${d.exterior.hr} %`;
+      document.getElementById("out-ha").textContent = `${d.exterior.ha.toFixed(1)} g/m³`;
+      document.getElementById("out-rocio").textContent = `${d.exterior.rocio.toFixed(1)} °C`;
+
+      if (d.ultima_actualizacion) {
+        const fecha = new Date(d.ultima_actualizacion * 1000);
+        document.getElementById("actualizado").textContent = "Actualizado: " + fecha.toLocaleTimeString();
+      }
+    });
+
+    document.getElementById("btn-notif").addEventListener("click", () => {
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.Notifications.requestPermission();
+        alert("Notificaciones activadas en este dispositivo.");
+      });
+    });
+  </script>
+</body>
+</html>
