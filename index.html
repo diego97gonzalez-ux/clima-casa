@@ -5,26 +5,279 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Control de Humedad</title>
+  <meta name="theme-color" content="#09090b" />
+  <title>Clima Casa</title>
   <link rel="manifest" href="manifest.json" />
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 20px; padding-top: max(20px, env(safe-area-inset-top)); background: var(--bg); color: var(--text); max-width: 480px; margin-inline: auto; }
-    .banner { border-radius: 20px; padding: 24px; text-align: center; margin-bottom: 18px; transition: background 0.3s; }
-    .banner.abrir { background: linear-gradient(135deg, #059669, #10b981); }
-    .banner.cerrar { background: linear-gradient(135deg, #b91c1c, #ef4444); }
-    .banner.espera { background: #334155; }
-    .banner h1 { margin: 0 0 8px; font-size: 1.8rem; }
-    .banner p { margin: 0; font-size: 0.95rem; opacity: 0.92; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
-    .card { background: var(--card); border-radius: 16px; padding: 16px; }
-    .card h2 { margin: 0 0 12px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .metric { display: flex; justify-content: space-between; margin: 8px 0; font-size: 0.95rem; }
-    .metric strong { font-size: 1.05rem; }
-    .footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 12px; }
-    button { width: 100%; padding: 14px; border: none; border-radius: 12px; background: #3b82f6; color: white; font-size: 1rem; font-weight: 600; cursor: pointer; }
-    button:disabled { background: #334155; color: var(--muted); }
+    :root {
+      --bg: #09090b;
+      --surface: #121215;
+      --surface-2: #18181c;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.12);
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+      max-width: 460px;
+      margin-inline: auto;
+      line-height: 1.4;
+    }
+
+    /* Cabecera */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.stale { background: var(--amber); }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.active { color: var(--green); border-color: rgba(16, 185, 129, 0.35); background: var(--green-bg); }
+
+    /* Hero Banner */
+    .hero {
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero.abrir {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), var(--surface) 70%);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    .hero.cerrar {
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.14), var(--surface) 70%);
+      border-color: rgba(244, 63, 94, 0.28);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+    .hero.abrir .pill { background: var(--green-bg); color: var(--green); }
+    .hero.cerrar .pill { background: var(--red-bg); color: var(--red); }
+
+    .diff-badge {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hero h2 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Tarjetas de sensores */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .big-temp {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      margin-bottom: 2px;
+    }
+
+    .big-hr {
+      font-size: 0.95rem;
+      color: var(--blue);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 0;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin: 6px 0;
+    }
+    .row span { color: var(--muted); }
+    .row strong { font-weight: 600; color: var(--text); }
+
+    /* Tarjetas de análisis */
+    .insight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .insight-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .insight-main {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .insight-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .metric-pill {
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .metric-pill.good { color: var(--green); border-color: rgba(16, 185, 129, 0.25); }
+    .metric-pill.warn { color: var(--amber); border-color: rgba(245, 158, 11, 0.25); }
+    .metric-pill.bad  { color: var(--red); border-color: rgba(244, 63, 94, 0.25); }
+
+    /* Barra comparativa de Humedad Absoluta */
+    .bar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 16px;
+    }
   </style>
 
   <!-- OneSignal SDK v16 -->
@@ -37,74 +290,228 @@
         serviceWorkerParam: { scope: "/clima-casa/" },
         serviceWorkerPath: "clima-casa/OneSignalSDKWorker.js"
       });
+      if (OneSignal.Notifications.permission) {
+        document.getElementById("btn-notif")?.classList.add("active");
+      }
     });
   </script>
 </head>
 <body>
 
-  <div id="banner" class="banner espera">
-    <h1 id="estado">Cargando...</h1>
-    <p id="motivo">Conectando con los sensores</p>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <h2>🏠 Interior</h2>
-      <div class="metric"><span>Temp</span><strong id="in-temp">-- °C</strong></div>
-      <div class="metric"><span>Hum. Rel.</span><strong id="in-hr">-- %</strong></div>
-      <div class="metric"><span>Hum. Abs.</span><strong id="in-ha">-- g/m³</strong></div>
-      <div class="metric"><span>Rocío</span><strong id="in-rocio">-- °C</strong></div>
+  <header>
+    <div class="title-group">
+      <h1>Clima Casa</h1>
+      <div class="live-badge">
+        <span id="status-dot" class="dot"></span>
+        <span id="status-text">Conectando...</span>
+      </div>
     </div>
-    <div class="card">
-      <h2>🌤️ Exterior</h2>
-      <div class="metric"><span>Temp</span><strong id="out-temp">-- °C</strong></div>
-      <div class="metric"><span>Hum. Rel.</span><strong id="out-hr">-- %</strong></div>
-      <div class="metric"><span>Hum. Abs.</span><strong id="out-ha">-- g/m³</strong></div>
-      <div class="metric"><span>Rocío</span><strong id="out-rocio">-- °C</strong></div>
-    </div>
-  </div>
+    <button id="btn-notif" class="icon-btn" title="Activar notificaciones">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+      </svg>
+    </button>
+  </header>
 
-  <button id="btn-notif">Activar notificaciones push</button>
-  <div class="footer" id="actualizado">Última actualización: --</div>
+  <!-- Banner Principal -->
+  <section id="hero" class="hero">
+    <div class="hero-top">
+      <span id="hero-pill" class="pill">Analizando</span>
+      <span id="diff-ha" class="diff-badge">-- g/m³</span>
+    </div>
+    <h2 id="estado">Cargando...</h2>
+    <p id="motivo">Esperando lectura de los sensores SwitchBot</p>
+  </section>
+
+  <!-- Tarjetas Interior / Exterior -->
+  <section class="grid">
+    <div class="card">
+      <div class="card-header">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+        Interior
+      </div>
+      <div id="in-temp" class="big-temp">--°</div>
+      <div id="in-hr" class="big-hr">-- % HR</div>
+      <div class="divider"></div>
+      <div class="row"><span>Hum. Abs.</span><strong id="in-ha">--</strong></div>
+      <div class="row"><span>Rocío</span><strong id="in-rocio">--</strong></div>
+      <div class="row"><span>VPD</span><strong id="in-vpd">--</strong></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line></svg>
+        Exterior
+      </div>
+      <div id="out-temp" class="big-temp">--°</div>
+      <div id="out-hr" class="big-hr">-- % HR</div>
+      <div class="divider"></div>
+      <div class="row"><span>Hum. Abs.</span><strong id="out-ha">--</strong></div>
+      <div class="row"><span>Rocío</span><strong id="out-rocio">--</strong></div>
+      <div class="row"><span>VPD</span><strong id="out-vpd">--</strong></div>
+    </div>
+  </section>
+
+  <!-- Comparativa visual de Humedad Absoluta -->
+  <section class="bar-card">
+    <div class="bar-labels">
+      <span>Agua en aire interior</span>
+      <strong id="bar-in-val">-- g/m³</strong>
+    </div>
+    <div class="bar-track"><div id="bar-in" class="bar-fill" style="width:0%; background:#38bdf8;"></div></div>
+    <div class="bar-labels">
+      <span>Agua en aire exterior</span>
+      <strong id="bar-out-val">-- g/m³</strong>
+    </div>
+    <div class="bar-track" style="margin-bottom:0;"><div id="bar-out" class="bar-fill" style="width:0%; background:#10b981;"></div></div>
+  </section>
+
+  <!-- Simulador: ¿Qué pasa si abro ahora? -->
+  <section class="insight-card">
+    <div>
+      <div class="insight-title">Si ventilas ahora</div>
+      <div id="sim-text" class="insight-main">Calculando efecto...</div>
+      <div class="insight-sub">HR estimada al atemperar el aire exterior</div>
+    </div>
+    <div id="sim-badge" class="metric-pill">--%</div>
+  </section>
+
+  <!-- Riesgo de Condensación / Moho -->
+  <section class="insight-card">
+    <div>
+      <div class="insight-title">Riesgo de condensación</div>
+      <div id="mold-text" class="insight-main">Evaluando...</div>
+      <div id="mold-sub" class="insight-sub">Margen sobre punto de rocío</div>
+    </div>
+    <div id="mold-badge" class="metric-pill">--</div>
+  </section>
+
+  <footer id="actualizado">Última sincronización: --</footer>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const app = initializeApp({
-      databaseURL: "https://control-humedad-2431e-default-rtdb.europe-west1.firebasedatabase.app" // Ej: https://control-humedad-default-rtdb.europe-west1.firebasedatabase.app
+      databaseURL: "https://control-humedad-2431e-default-rtdb.europe-west1.firebasedatabase.app"
     });
     const db = getDatabase(app);
+
+    let lastTimestampMs = null;
+
+    // Cálculo de VPD en kPa
+    function calcVPD(T, HR) {
+      const svp = 0.61078 * Math.exp((17.27 * T) / (T + 237.3));
+      return svp * (1 - HR / 100);
+    }
+
+    // Humedad absoluta de saturación a una temperatura T (g/m³)
+    function calcSatHA(T) {
+      const es = 6.112 * Math.exp((17.67 * T) / (T + 243.5));
+      return (es * 100 * 2.1674) / (273.15 + T);
+    }
+
+    function updateTimeDisplay() {
+      if (!lastTimestampMs) return;
+      const diffSec = Math.max(0, Math.floor((Date.now() - lastTimestampMs) / 1000));
+      const dot = document.getElementById("status-dot");
+      const statusText = document.getElementById("status-text");
+
+      if (diffSec < 300) {
+        dot.className = "dot online";
+        statusText.textContent = diffSec < 60 ? "En vivo · ahora" : `En vivo · hace ${Math.floor(diffSec / 60)} min`;
+      } else {
+        dot.className = "dot stale";
+        statusText.textContent = `Sin señal hace ${Math.floor(diffSec / 60)} min`;
+      }
+
+      const hora = new Date(lastTimestampMs).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      document.getElementById("actualizado").textContent = `Última lectura: ${hora}`;
+    }
 
     onValue(ref(db, "clima"), (snapshot) => {
       const d = snapshot.val();
       if (!d) return;
 
-      const banner = document.getElementById("banner");
-      banner.className = "banner " + (d.recomendar_abrir ? "abrir" : "cerrar");
-      document.getElementById("estado").textContent = d.recomendar_abrir ? "ABRIR VENTANAS" : "MANTENER CERRADO";
-      document.getElementById("motivo").textContent = d.motivo || "";
+      // Corrección de timestamp (soporta ms de Firebase, s de NTP o fallback local)
+      let ts = d.ultima_actualizacion || 0;
+      if (ts > 1e12) lastTimestampMs = ts;
+      else if (ts > 1700000000) lastTimestampMs = ts * 1000;
+      else lastTimestampMs = Date.now();
 
-      document.getElementById("in-temp").textContent = `${d.interior.temp.toFixed(1)} °C`;
-      document.getElementById("in-hr").textContent = `${d.interior.hr} %`;
+      updateTimeDisplay();
+
+      // Hero
+      const diffHA = d.interior.ha - d.exterior.ha;
+      const hero = document.getElementById("hero");
+      hero.className = "hero " + (d.recomendar_abrir ? "abrir" : "cerrar");
+      document.getElementById("hero-pill").textContent = d.recomendar_abrir ? "Ventilación óptima" : "Mantener cerrado";
+      document.getElementById("estado").textContent = d.recomendar_abrir ? "Abre las ventanas" : "Deja cerrado";
+      document.getElementById("motivo").textContent = d.motivo || "";
+      document.getElementById("diff-ha").textContent = (diffHA >= 0 ? `-${diffHA.toFixed(1)}` : `+${Math.abs(diffHA).toFixed(1)}`) + " g/m³";
+
+      // Tarjetas
+      document.getElementById("in-temp").textContent = `${d.interior.temp.toFixed(1)}°`;
+      document.getElementById("in-hr").textContent = `${d.interior.hr}% HR`;
       document.getElementById("in-ha").textContent = `${d.interior.ha.toFixed(1)} g/m³`;
       document.getElementById("in-rocio").textContent = `${d.interior.rocio.toFixed(1)} °C`;
+      document.getElementById("in-vpd").textContent = `${calcVPD(d.interior.temp, d.interior.hr).toFixed(2)} kPa`;
 
-      document.getElementById("out-temp").textContent = `${d.exterior.temp.toFixed(1)} °C`;
-      document.getElementById("out-hr").textContent = `${d.exterior.hr} %`;
+      document.getElementById("out-temp").textContent = `${d.exterior.temp.toFixed(1)}°`;
+      document.getElementById("out-hr").textContent = `${d.exterior.hr}% HR`;
       document.getElementById("out-ha").textContent = `${d.exterior.ha.toFixed(1)} g/m³`;
       document.getElementById("out-rocio").textContent = `${d.exterior.rocio.toFixed(1)} °C`;
+      document.getElementById("out-vpd").textContent = `${calcVPD(d.exterior.temp, d.exterior.hr).toFixed(2)} kPa`;
 
-      if (d.ultima_actualizacion) {
-        const fecha = new Date(d.ultima_actualizacion * 1000);
-        document.getElementById("actualizado").textContent = "Actualizado: " + fecha.toLocaleTimeString();
+      // Barras HA (escala hasta 20 g/m³)
+      const maxHA = Math.max(20, d.interior.ha, d.exterior.ha);
+      document.getElementById("bar-in-val").textContent = `${d.interior.ha.toFixed(1)} g/m³`;
+      document.getElementById("bar-out-val").textContent = `${d.exterior.ha.toFixed(1)} g/m³`;
+      document.getElementById("bar-in").style.width = `${Math.min(100, (d.interior.ha / maxHA) * 100)}%`;
+      document.getElementById("bar-out").style.width = `${Math.min(100, (d.exterior.ha / maxHA) * 100)}%`;
+
+      // Simulador: HR resultante si entra aire exterior y se calienta a T interior
+      const hrEst = Math.min(100, Math.round((d.exterior.ha / calcSatHA(d.interior.temp)) * 100));
+      const simBadge = document.getElementById("sim-badge");
+      simBadge.textContent = `${hrEst}%`;
+      if (hrEst < d.interior.hr - 4) {
+        document.getElementById("sim-text").textContent = `Bajarías del ${d.interior.hr}% al ~${hrEst}%`;
+        simBadge.className = "metric-pill good";
+      } else if (hrEst <= d.interior.hr + 2) {
+        document.getElementById("sim-text").textContent = "Apenas cambiaría la humedad";
+        simBadge.className = "metric-pill warn";
+      } else {
+        document.getElementById("sim-text").textContent = `Subiría la humedad al ~${hrEst}%`;
+        simBadge.className = "metric-pill bad";
+      }
+
+      // Riesgo de condensación / moho
+      const margenRocio = d.interior.temp - d.interior.rocio;
+      const moldBadge = document.getElementById("mold-badge");
+      document.getElementById("mold-sub").textContent = `Margen de ${margenRocio.toFixed(1)} °C sobre el punto de rocío`;
+      if (d.interior.hr >= 70 || margenRocio <= 4.5) {
+        document.getElementById("mold-text").textContent = "Alto (posible condensación)";
+        moldBadge.textContent = "Alto";
+        moldBadge.className = "metric-pill bad";
+      } else if (d.interior.hr >= 60 || margenRocio <= 6.5) {
+        document.getElementById("mold-text").textContent = "Moderado (vigilar zonas frías)";
+        moldBadge.textContent = "Medio";
+        moldBadge.className = "metric-pill warn";
+      } else {
+        document.getElementById("mold-text").textContent = "Bajo (ambiente saludable)";
+        moldBadge.textContent = "Bajo";
+        moldBadge.className = "metric-pill good";
       }
     });
 
+    setInterval(updateTimeDisplay, 30000);
+
+    // Botón de notificaciones
     document.getElementById("btn-notif").addEventListener("click", () => {
       window.OneSignalDeferred.push(async function(OneSignal) {
         await OneSignal.Notifications.requestPermission();
-        alert("Notificaciones activadas en este dispositivo.");
+        document.getElementById("btn-notif").classList.add("active");
       });
     });
   </script>
