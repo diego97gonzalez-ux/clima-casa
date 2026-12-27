@@ -254,7 +254,6 @@
       overflow: hidden;
     }
 
-    /* Fondo ilustrado de las tarjetas */
     .card-bg {
       position: absolute;
       inset: 0;
@@ -270,12 +269,8 @@
       height: 125px;
       opacity: 0.55;
     }
-    .card-interior {
-      background: linear-gradient(160deg, #ffffff 55%, #f0f9ff 100%);
-    }
-    .card-exterior {
-      background: linear-gradient(160deg, #ffffff 55%, #f8fafc 100%);
-    }
+    .card-interior { background: linear-gradient(160deg, #ffffff 55%, #f0f9ff 100%); }
+    .card-exterior { background: linear-gradient(160deg, #ffffff 55%, #f8fafc 100%); }
     .card-content {
       position: relative;
       z-index: 1;
@@ -444,9 +439,22 @@
     .day-temps { display: flex; justify-content: flex-end; gap: 8px; font-weight: 700; }
     .day-min { color: var(--muted); font-weight: 600; }
 
-    .chart-box { background: var(--bg); border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; }
+    /* Lista Histórico de Ventilaciones */
+    .vent-list { background: var(--bg); border-radius: 16px; padding: 6px 12px; margin-top: 14px; }
+    .vent-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; gap: 10px; }
+    .vent-item + .vent-item { border-top: 1px solid var(--border); }
+    .vent-date { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+    .vent-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .vent-res { text-align: right; flex-shrink: 0; }
+    .vent-hr-badge { display: inline-block; font-size: 0.78rem; font-weight: 800; padding: 3px 8px; border-radius: 8px; }
+    .vent-hr-badge.good { background: var(--green-soft); color: var(--green); }
+    .vent-hr-badge.bad { background: var(--red-soft); color: var(--red); }
+    .vent-hr-badge.flat { background: var(--surface-2); color: var(--muted); }
+    .vent-temp-sub { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+
+    .chart-box { background: var(--bg); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
     .chart-title { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
-    .chart-svg { width: 100%; height: 74px; display: block; overflow: visible; }
+    .chart-svg { width: 100%; height: 68px; display: block; overflow: visible; }
 
     .forecast-box { background: var(--green-soft); border: 1px solid var(--green-border); border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.82rem; color: #065f46; }
     .forecast-box strong { display: block; margin-bottom: 2px; }
@@ -459,7 +467,7 @@
     .cfg-row label { font-weight: 600; }
     .cfg-row small { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; }
     .cfg-input { width: 72px; padding: 6px 8px; border-radius: 10px; border: 1px solid #cbd5e1; background: var(--bg); font-size: 0.9rem; font-weight: 700; text-align: center; color: var(--text); }
-    .btn-save { width: 100%; margin-top: 16px; padding: 13px; border: none; border-radius: 14px; background: var(--text); color: #ffffff; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    .btn-save { width: 100%; margin-top: 12px; padding: 13px; border: none; border-radius: 14px; background: var(--text); color: #ffffff; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
     .btn-save:active { transform: scale(0.98); }
   </style>
 
@@ -494,7 +502,7 @@
         <span id="vigo-mini-icon"></span>
         <span>Vigo</span>
       </button>
-      <button id="btn-vent" class="pill-btn" title="Modo ventilando">
+      <button id="btn-vent" class="pill-btn" title="Ventilación e histórico">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
         <span id="vent-label">Ventilar</span>
       </button>
@@ -522,10 +530,9 @@
     </div>
   </section>
 
-  <!-- Tarjetas Interior / Exterior con dibujos de fondo -->
+  <!-- Tarjetas Interior / Exterior -->
   <section class="grid-2 sensors-grid anim d2">
     <div class="card card-interior tappable" data-sheet="interior">
-      <!-- Dibujo minimalista de fondo: ventana y planta de interior -->
       <div class="card-bg">
         <svg viewBox="0 0 140 140" fill="none">
           <rect x="28" y="14" width="84" height="82" rx="10" fill="#e0f2fe" fill-opacity="0.65" stroke="#bae6fd" stroke-width="2"/>
@@ -561,7 +568,6 @@
     </div>
 
     <div class="card card-exterior tappable" data-sheet="exterior">
-      <!-- Dibujo dinámico de fondo según el tiempo real en Vigo -->
       <div id="out-card-bg" class="card-bg">
         <svg viewBox="0 0 140 140" fill="none">
           <circle cx="88" cy="46" r="24" fill="#fde68a" fill-opacity="0.7"/>
@@ -649,7 +655,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const app = initializeApp({
       databaseURL: "https://control-humedad-2431e-default-rtdb.europe-west1.firebasedatabase.app"
@@ -658,6 +664,7 @@
 
     let currentData = null;
     let historyData = [];
+    let ventHistory = [];
     let configData = { margenAbrirHA: 1.5, hrMinAbrir: 60, tempMinCerrar: 16.5, modoNoche: true, nocheInicio: 23, nocheFin: 8 };
     let vigoWeather = null;
     let bestForecast = null;
@@ -689,7 +696,6 @@
       ]
     };
 
-    // Ilustración de fondo dinámica para la tarjeta Exterior
     function getExteriorBgSvg(code) {
       if (code === 0) {
         return `<svg viewBox="0 0 140 140" fill="none">
@@ -714,7 +720,6 @@
           <path d="M46 106 H118" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" stroke-opacity="0.6"/>
         </svg>`;
       }
-      // Lluvia / Orballo / Tormenta
       return `<svg viewBox="0 0 140 140" fill="none">
         <g class="cloud-drift">
           <path d="M32 82 H110 C119 82 126 75 126 66 C126 58 120 51 112 50 C109 37 96 28 81 28 C64 28 50 41 49 58 C40 59 33 66 33 75 C33 79 32 82 32 82 Z" fill="#cbd5e1" fill-opacity="0.85"/>
@@ -799,17 +804,17 @@
 
     function buildSparkline(values, color) {
       if (!values || values.length < 2) {
-        return `<div style="font-size:0.75rem;color:var(--muted);text-align:center;padding:18px 0;">Recopilando historial (1 punto cada 30 min)...</div>`;
+        return `<div style="font-size:0.75rem;color:var(--muted);text-align:center;padding:16px 0;">Recopilando historial (1 punto cada 30 min)...</div>`;
       }
-      const min = Math.min(...values) - 1;
-      const max = Math.max(...values) + 1;
+      const min = Math.min(...values) - 0.5;
+      const max = Math.max(...values) + 0.5;
       const range = max - min || 1;
       const pts = values.map((v, i) => {
         const x = (i / (values.length - 1)) * 300;
-        const y = 66 - ((v - min) / range) * 58;
+        const y = 62 - ((v - min) / range) * 54;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       }).join(" ");
-      return `<svg class="chart-svg" viewBox="0 0 300 72" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" /></svg>`;
+      return `<svg class="chart-svg" viewBox="0 0 300 68" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" /></svg>`;
     }
 
     function updateVentButton() {
@@ -827,16 +832,7 @@
 
     document.getElementById("btn-vigo").addEventListener("click", () => openSheet("vigo"));
     document.getElementById("btn-cfg").addEventListener("click", () => openSheet("config"));
-    document.getElementById("btn-vent").addEventListener("click", () => {
-      if (!ventSession) {
-        if (!currentData) return;
-        ventSession = { startMs: Date.now(), startHR: currentData.interior.hr, startT: currentData.interior.temp };
-        localStorage.setItem("ventSession", JSON.stringify(ventSession));
-        updateVentButton();
-      } else {
-        openSheet("vent");
-      }
-    });
+    document.getElementById("btn-vent").addEventListener("click", () => openSheet("vent"));
 
     function updateTimeDisplay() {
       if (!lastTimestampMs) return;
@@ -852,6 +848,16 @@
       }
       const hora = new Date(lastTimestampMs).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       document.getElementById("actualizado").textContent = `Última lectura: ${hora}`;
+    }
+
+    function formatVentDate(ms) {
+      const d = new Date(ms);
+      const hoy = new Date();
+      const esHoy = d.toDateString() === hoy.toDateString();
+      const hora = d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+      if (esHoy) return `Hoy · ${hora}`;
+      const dia = d.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+      return `${dia} · ${hora}`;
     }
 
     function renderSheet(type) {
@@ -955,24 +961,80 @@
         return;
       }
 
-      if (type === "vent" && ventSession && currentData) {
-        titleEl.textContent = "Sesión de ventilación";
-        const mins = Math.max(1, Math.floor((Date.now() - ventSession.startMs) / 60000));
-        const dHR = currentData.interior.hr - ventSession.startHR;
-        const dT = (currentData.interior.temp - ventSession.startT).toFixed(1);
+      if (type === "vent") {
+        titleEl.textContent = "Ventilación e Histórico";
+        let topHtml = "";
+
+        if (ventSession && currentData) {
+          const mins = Math.max(1, Math.floor((Date.now() - ventSession.startMs) / 60000));
+          const dHR = currentData.interior.hr - ventSession.startHR;
+          const dT = (currentData.interior.temp - ventSession.startT).toFixed(1);
+          topHtml = `
+            <div class="stat-grid">
+              <div class="stat-box"><div class="lbl">Tiempo abierto</div><div class="val">${mins} min</div><div class="sub">Ideal: 10-15 min</div></div>
+              <div class="stat-box"><div class="lbl">Cambio HR</div><div class="val" style="color:${dHR < 0 ? 'var(--green)' : 'var(--red)'}">${dHR > 0 ? '+' : ''}${dHR}%</div><div class="sub">Desde ${ventSession.startHR}%</div></div>
+              <div class="stat-box"><div class="lbl">Cambio Temp.</div><div class="val">${dT > 0 ? '+' : ''}${dT} °C</div><div class="sub">Desde ${ventSession.startT.toFixed(1)}°</div></div>
+              <div class="stat-box"><div class="lbl">Ahora dentro</div><div class="val">${currentData.interior.hr}%</div><div class="sub">${currentData.interior.temp.toFixed(1)} °C</div></div>
+            </div>
+            <button id="btn-stop-vent" class="btn-save" style="background:var(--red);margin-top:0;">Terminar y guardar resultado</button>`;
+        } else {
+          topHtml = `
+            <p class="sheet-desc" style="margin-bottom:10px;">Pulsa al abrir las ventanas para medir cuánto baja la humedad y guardar el resultado en el histórico.</p>
+            <button id="btn-start-vent" class="btn-save" style="background:var(--green);margin-top:0;">Empezar a ventilar ahora</button>`;
+        }
+
+        let listHtml = "";
+        if (ventHistory.length === 0) {
+          listHtml = `<div style="font-size:0.78rem;color:var(--muted);text-align:center;padding:16px 0;">Aún no hay ventilaciones registradas.</div>`;
+        } else {
+          listHtml = ventHistory.slice(0, 12).map(v => {
+            const dHR = v.endHR - v.startHR;
+            const dT = (v.endT - v.startT).toFixed(1);
+            const cls = dHR < 0 ? "good" : (dHR > 0 ? "bad" : "flat");
+            return `
+              <div class="vent-item">
+                <div>
+                  <div class="vent-date">${formatVentDate(v.startMs)}</div>
+                  <div class="vent-meta">${v.mins} min · ${v.startHR}% → ${v.endHR}% HR</div>
+                </div>
+                <div class="vent-res">
+                  <span class="vent-hr-badge ${cls}">${dHR > 0 ? "+" : ""}${dHR}% HR</span>
+                  <div class="vent-temp-sub">${dT > 0 ? "+" : ""}${dT} °C</div>
+                </div>
+              </div>`;
+          }).join("");
+        }
+
         bodyEl.innerHTML = `
-          <div class="stat-grid">
-            <div class="stat-box"><div class="lbl">Tiempo abierto</div><div class="val">${mins} min</div><div class="sub">Ideal: 10-15 min</div></div>
-            <div class="stat-box"><div class="lbl">Cambio HR</div><div class="val" style="color:${dHR < 0 ? 'var(--green)' : 'var(--red)'}">${dHR > 0 ? '+' : ''}${dHR}%</div><div class="sub">Desde ${ventSession.startHR}%</div></div>
-            <div class="stat-box"><div class="lbl">Cambio Temp.</div><div class="val">${dT > 0 ? '+' : ''}${dT} °C</div><div class="sub">Desde ${ventSession.startT.toFixed(1)}°</div></div>
-            <div class="stat-box"><div class="lbl">Ahora dentro</div><div class="val">${currentData.interior.hr}%</div><div class="sub">${currentData.interior.temp.toFixed(1)} °C</div></div>
-          </div>
-          <button id="btn-stop-vent" class="btn-save" style="background:var(--red);">Terminar ventilación</button>`;
-        document.getElementById("btn-stop-vent").addEventListener("click", () => {
+          ${topHtml}
+          <div class="section-lbl" style="margin-top:18px;">Últimas ventilaciones</div>
+          <div class="vent-list" style="margin-top:0;">${listHtml}</div>`;
+
+        document.getElementById("btn-start-vent")?.addEventListener("click", () => {
+          if (!currentData) return;
+          ventSession = { startMs: Date.now(), startHR: currentData.interior.hr, startT: currentData.interior.temp };
+          localStorage.setItem("ventSession", JSON.stringify(ventSession));
+          updateVentButton();
+          renderSheet("vent");
+        });
+
+        document.getElementById("btn-stop-vent")?.addEventListener("click", async () => {
+          if (ventSession && currentData) {
+            const mins = Math.max(1, Math.round((Date.now() - ventSession.startMs) / 60000));
+            await push(ref(db, "ventilaciones"), {
+              startMs: ventSession.startMs,
+              endMs: Date.now(),
+              mins,
+              startHR: ventSession.startHR,
+              endHR: currentData.interior.hr,
+              startT: ventSession.startT,
+              endT: currentData.interior.temp
+            });
+          }
           ventSession = null;
           localStorage.removeItem("ventSession");
           updateVentButton();
-          closeSheet();
+          renderSheet("vent");
         });
         return;
       }
@@ -998,11 +1060,16 @@
         const isIn = type === "interior";
         const s = isIn ? d.interior : d.exterior;
         const hrArr = historyData.map(p => isIn ? p.iH : p.oH);
+        const tArr  = historyData.map(p => isIn ? p.iT : p.oT);
         titleEl.textContent = isIn ? "Sensor Interior (24h)" : "Sensor Exterior (24h)";
         html = `
           <div class="chart-box">
             <div class="chart-title"><span>Humedad Relativa (24h)</span><span>${hrArr.length ? Math.min(...hrArr) + '% - ' + Math.max(...hrArr) + '%' : '--'}</span></div>
             ${buildSparkline(hrArr, isIn ? "#0284c7" : "#10b981")}
+          </div>
+          <div class="chart-box">
+            <div class="chart-title"><span>Temperatura (24h)</span><span>${tArr.length ? Math.min(...tArr).toFixed(1) + '° - ' + Math.max(...tArr).toFixed(1) + '°' : '--'}</span></div>
+            ${buildSparkline(tArr, isIn ? "#f59e0b" : "#f97316")}
           </div>
           <div class="stat-grid">
             <div class="stat-box"><div class="lbl">Temperatura</div><div class="val">${s.temp.toFixed(1)} °C</div><div class="sub">Rocío: ${s.rocio.toFixed(1)} °C</div></div>
@@ -1051,6 +1118,11 @@
       const val = snap.val();
       historyData = Array.isArray(val) ? val : (val ? Object.values(val) : []);
       if (activeSheet === "interior" || activeSheet === "exterior") renderSheet(activeSheet);
+    });
+    onValue(ref(db, "ventilaciones"), (snap) => {
+      const val = snap.val();
+      ventHistory = val ? Object.values(val).sort((a, b) => b.startMs - a.startMs) : [];
+      if (activeSheet === "vent") renderSheet("vent");
     });
 
     onValue(ref(db, "clima"), (snapshot) => {
