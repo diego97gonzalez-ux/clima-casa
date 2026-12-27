@@ -10,7 +10,6 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-512.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-
   <style>
     :root {
       --bg: #f5f7fa;
@@ -18,7 +17,6 @@
       --surface-2: #f1f5f9;
       --border: rgba(15, 23, 42, 0.06);
       --shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.05);
-      --shadow-hover: 0 12px 28px -6px rgba(15, 23, 42, 0.09);
       --text: #0f172a;
       --muted: #64748b;
       --green: #059669;
@@ -53,7 +51,6 @@
       gap: 10px;
     }
 
-    /* Animaciones */
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(12px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -76,21 +73,17 @@
       to { transform: rotate(360deg); }
     }
 
-    .anim { animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim { animation: fadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .d1 { animation-delay: 0.04s; }
     .d2 { animation-delay: 0.10s; }
     .d3 { animation-delay: 0.16s; }
     .d4 { animation-delay: 0.22s; }
 
-    /* Tarjetas pulsables */
     .tappable {
       cursor: pointer;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
-      position: relative;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .tappable:active {
-      transform: scale(0.97);
-    }
+    .tappable:active { transform: scale(0.97); }
 
     /* Cabecera */
     header {
@@ -98,11 +91,12 @@
       justify-content: space-between;
       align-items: center;
       flex-shrink: 0;
+      gap: 8px;
     }
 
     .title-group h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 700;
       letter-spacing: -0.025em;
     }
@@ -111,19 +105,43 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--muted);
       margin-top: 1px;
     }
 
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #cbd5e1;
-    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; }
     .dot.online { background: #10b981; animation: pulseRing 2.2s infinite; }
     .dot.stale { background: var(--amber); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vent-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .vent-btn:active { transform: scale(0.94); }
+    .vent-btn.running {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
 
     .icon-btn {
       width: 36px;
@@ -144,7 +162,7 @@
     /* Hero Banner */
     .hero {
       border-radius: 22px;
-      padding: 15px 16px;
+      padding: 14px 16px;
       background: var(--surface);
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
@@ -154,26 +172,14 @@
       gap: 12px;
       flex-shrink: 0;
     }
-    .hero.abrir {
-      background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 78%);
-      border-color: var(--green-border);
-    }
-    .hero.cerrar {
-      background: linear-gradient(135deg, #fff1f2 0%, #ffffff 78%);
-      border-color: var(--red-border);
-    }
+    .hero.abrir { background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 78%); border-color: var(--green-border); }
+    .hero.cerrar { background: linear-gradient(135deg, #fff1f2 0%, #ffffff 78%); border-color: var(--red-border); }
 
     .hero-left { min-width: 0; flex: 1; }
-
-    .hero-top {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
+    .hero-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 
     .pill {
-      font-size: 0.64rem;
+      font-size: 0.63rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -185,24 +191,15 @@
     .hero.abrir .pill { background: #d1fae5; color: var(--green); }
     .hero.cerrar .pill { background: #ffe4e6; color: var(--red); }
 
-    .diff-badge {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--text);
-    }
+    .diff-badge { font-size: 0.76rem; font-weight: 700; color: var(--text); }
 
-    .hero h2 {
-      margin: 0 0 2px;
-      font-size: 1.32rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-    }
+    .hero h2 { margin: 0 0 2px; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.03em; }
     .hero.abrir h2 { color: #065f46; }
     .hero.cerrar h2 { color: #9f1239; }
 
     .hero p {
       margin: 0;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -225,16 +222,8 @@
     .hero.cerrar .hero-icon svg { animation: floatSlow 3s ease-in-out infinite; }
 
     /* Grids */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .sensors-grid {
-      flex: 1;
-      min-height: 0;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sensors-grid { flex: 1; min-height: 0; }
 
     .card {
       background: var(--surface);
@@ -251,48 +240,27 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
     }
-
-    .card-header-left {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
+    .card-header-left { display: flex; align-items: center; gap: 5px; }
+    .bat-mini { font-size: 0.66rem; font-weight: 700; color: var(--muted); }
+    .bat-mini.low { color: var(--red); }
 
     .sun-anim { animation: spinSlow 22s linear infinite; }
-
     .temp-block { margin: 2px 0; }
+    .big-temp { font-size: 1.82rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.08; }
+    .big-hr { font-size: 0.84rem; color: var(--blue); font-weight: 700; display: flex; align-items: center; gap: 4px; }
+    .trend { font-size: 0.78rem; font-weight: 800; }
+    .trend.up { color: var(--red); }
+    .trend.down { color: var(--green); }
+    .trend.flat { color: var(--muted); }
 
-    .big-temp {
-      font-size: 1.85rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1.08;
-    }
-
-    .big-hr {
-      font-size: 0.84rem;
-      color: var(--blue);
-      font-weight: 700;
-    }
-
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 6px 0;
-    }
-
-    .row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.74rem;
-      margin: 3px 0;
-    }
+    .divider { height: 1px; background: var(--border); margin: 6px 0; }
+    .row { display: flex; justify-content: space-between; font-size: 0.73rem; margin: 3px 0; }
     .row span { color: var(--muted); }
     .row strong { font-weight: 600; color: var(--text); }
 
@@ -315,17 +283,8 @@
     .bar-row + .bar-row { margin-top: 7px; }
     .bar-row span { color: var(--muted); font-weight: 600; }
     .bar-row strong { text-align: right; font-weight: 700; }
-    .bar-track {
-      height: 7px;
-      background: var(--surface-2);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .bar-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
 
     /* Tarjetas de análisis */
     .insight-card {
@@ -339,68 +298,22 @@
       justify-content: space-between;
       gap: 5px;
     }
+    .insight-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .insight-title { font-size: 0.65rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 
-    .insight-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .insight-title {
-      font-size: 0.65rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .metric-pill {
-      font-size: 0.76rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      color: var(--text);
-    }
+    .metric-pill { font-size: 0.75rem; font-weight: 800; padding: 3px 8px; border-radius: 8px; background: var(--surface-2); color: var(--text); }
     .metric-pill.good { color: var(--green); background: var(--green-soft); }
     .metric-pill.warn { color: var(--amber); background: var(--amber-soft); }
     .metric-pill.bad  { color: var(--red); background: var(--red-soft); }
 
-    .insight-main {
-      font-size: 0.82rem;
-      font-weight: 700;
-      line-height: 1.25;
-    }
+    .insight-main { font-size: 0.81rem; font-weight: 700; line-height: 1.25; }
+    .insight-sub { font-size: 0.68rem; color: var(--muted); line-height: 1.2; }
 
-    .insight-sub {
-      font-size: 0.69rem;
-      color: var(--muted);
-      line-height: 1.2;
-    }
+    footer { text-align: center; flex-shrink: 0; padding-top: 2px; }
+    .footer-quote { font-size: 0.72rem; color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; opacity: 0.85; }
+    .footer-sync { font-size: 0.66rem; color: var(--muted); }
 
-    /* Pie con refrán rápido */
-    footer {
-      text-align: center;
-      flex-shrink: 0;
-      padding-top: 2px;
-    }
-    .footer-quote {
-      font-size: 0.73rem;
-      color: var(--text);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-bottom: 2px;
-      opacity: 0.85;
-    }
-    .footer-sync {
-      font-size: 0.67rem;
-      color: var(--muted);
-    }
-
-    /* ================= BOTTOM SHEET (MODAL DETALLE) ================= */
+    /* ================= BOTTOM SHEET ================= */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -412,10 +325,7 @@
       transition: opacity 0.28s ease;
       z-index: 40;
     }
-    .sheet-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .sheet {
       position: fixed;
@@ -423,146 +333,110 @@
       bottom: 0;
       width: 100%;
       max-width: 460px;
-      max-height: 84dvh;
+      max-height: 86dvh;
       background: var(--surface);
       border-radius: 28px 28px 0 0;
       padding: 12px 20px max(24px, env(safe-area-inset-bottom));
       box-shadow: 0 -16px 40px rgba(15, 23, 42, 0.14);
       transform: translate(-50%, 105%);
-      transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+      transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
       z-index: 50;
       overflow-y: auto;
     }
-    .sheet.open {
-      transform: translate(-50%, 0);
-    }
+    .sheet.open { transform: translate(-50%, 0); }
 
-    .sheet-handle {
-      width: 38px;
-      height: 4px;
-      border-radius: 999px;
-      background: #cbd5e1;
-      margin: 0 auto 14px;
-    }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: #cbd5e1; margin: 0 auto 14px; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .sheet-head h3 { margin: 0; font-size: 1.18rem; font-weight: 800; letter-spacing: -0.025em; }
+    .sheet-close { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--surface-2); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
 
-    .sheet-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    .sheet-head h3 {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-    }
-    .sheet-close {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: none;
-      background: var(--surface-2);
-      color: var(--muted);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-    }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--bg); border-radius: 16px; padding: 11px 13px; }
+    .stat-box .lbl { font-size: 0.68rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-box .val { font-size: 1.2rem; font-weight: 800; margin-top: 3px; letter-spacing: -0.02em; }
+    .stat-box .sub { font-size: 0.71rem; color: var(--muted); margin-top: 2px; }
 
-    .stat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .stat-box {
+    .sheet-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.5; margin: 0 0 14px; }
+
+    /* Gráfica SVG 24h */
+    .chart-box {
       background: var(--bg);
       border-radius: 16px;
       padding: 12px 14px;
+      margin-bottom: 14px;
     }
-    .stat-box .lbl {
+    .chart-title {
+      display: flex;
+      justify-content: space-between;
       font-size: 0.7rem;
+      font-weight: 700;
       color: var(--muted);
-      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      margin-bottom: 8px;
     }
-    .stat-box .val {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin-top: 3px;
-      letter-spacing: -0.02em;
-    }
-    .stat-box .sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .chart-svg { width: 100%; height: 74px; display: block; overflow: visible; }
 
-    .sheet-desc {
-      font-size: 0.86rem;
-      color: var(--muted);
-      line-height: 1.5;
-      margin: 0 0 14px;
+    /* Previsión mejor hora */
+    .forecast-box {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: #065f46;
     }
+    .forecast-box strong { display: block; margin-bottom: 2px; }
 
+    /* Frase / Refrán */
     .quote-box {
       background: var(--blue-soft);
       border: 1px solid rgba(2, 132, 199, 0.14);
       border-radius: 16px;
-      padding: 13px 14px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .quote-box p {
-      margin: 0;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #0369a1;
-      line-height: 1.35;
-    }
-    .quote-refresh {
-      background: #ffffff;
-      border: 1px solid rgba(2, 132, 199, 0.2);
-      color: var(--blue);
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-    .quote-refresh:active { transform: rotate(90deg) scale(0.92); transition: transform 0.2s; }
+    .quote-box p { margin: 0; font-size: 0.81rem; font-weight: 600; color: #0369a1; line-height: 1.35; }
+    .quote-refresh { background: #ffffff; border: 1px solid rgba(2, 132, 199, 0.2); color: var(--blue); width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; cursor: pointer; }
 
-    .comfort-bar {
-      height: 10px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #f59e0b 0%, #10b981 40%, #10b981 60%, #f43f5e 100%);
-      position: relative;
-      margin: 12px 0 6px;
-    }
-    .comfort-marker {
-      position: absolute;
-      top: -3px;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 3px solid var(--text);
-      transform: translateX(-50%);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-      transition: left 0.5s ease;
-    }
-    .comfort-labels {
+    /* Formulario de Ajustes */
+    .cfg-row {
       display: flex;
       justify-content: space-between;
-      font-size: 0.68rem;
-      color: var(--muted);
-      margin-bottom: 14px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
     }
+    .cfg-row label { font-weight: 600; }
+    .cfg-row small { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+    .cfg-input {
+      width: 72px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: var(--bg);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+    }
+    .btn-save {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: var(--text);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save:active { transform: scale(0.98); }
   </style>
 
   <!-- OneSignal SDK v16 -->
@@ -591,12 +465,18 @@
         <span id="status-text">Conectando...</span>
       </div>
     </div>
-    <button id="btn-notif" class="icon-btn" title="Activar notificaciones">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-      </svg>
-    </button>
+    <div class="header-actions">
+      <button id="btn-vent" class="vent-btn" title="Modo ventilando">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <span id="vent-label">Ventilar</span>
+      </button>
+      <button id="btn-cfg" class="icon-btn" title="Ajustes y Modo Noche">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </button>
+      <button id="btn-notif" class="icon-btn" title="Notificaciones">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+      </button>
+    </div>
   </header>
 
   <!-- Banner Principal -->
@@ -610,9 +490,7 @@
       <p id="motivo">Conectando con los sensores</p>
     </div>
     <div id="hero-icon" class="hero-icon">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
-      </svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path></svg>
     </div>
   </section>
 
@@ -624,11 +502,11 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
           Interior
         </span>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.45"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <span id="in-bat" class="bat-mini"></span>
       </div>
       <div class="temp-block">
         <div id="in-temp" class="big-temp">--°</div>
-        <div id="in-hr" class="big-hr">--% HR</div>
+        <div class="big-hr"><span id="in-hr">--% HR</span><span id="in-trend" class="trend"></span></div>
       </div>
       <div>
         <div class="divider"></div>
@@ -644,11 +522,11 @@
           <svg class="sun-anim" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line></svg>
           Exterior
         </span>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.45"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <span id="out-bat" class="bat-mini"></span>
       </div>
       <div class="temp-block">
         <div id="out-temp" class="big-temp">--°</div>
-        <div id="out-hr" class="big-hr">--% HR</div>
+        <div class="big-hr"><span id="out-hr">--% HR</span><span id="out-trend" class="trend"></span></div>
       </div>
       <div>
         <div class="divider"></div>
@@ -659,7 +537,7 @@
     </div>
   </section>
 
-  <!-- Comparativa visual de Humedad Absoluta -->
+  <!-- Comparativa visual -->
   <section class="bar-card tappable anim d3" data-sheet="hero">
     <div class="bar-row">
       <span>Interior</span>
@@ -699,7 +577,7 @@
     <div id="actualizado" class="footer-sync">Última lectura: --</div>
   </footer>
 
-  <!-- Bottom Sheet Detalle -->
+  <!-- Bottom Sheet -->
   <div id="backdrop" class="sheet-backdrop"></div>
   <aside id="sheet" class="sheet" aria-hidden="true">
     <div class="sheet-handle"></div>
@@ -714,7 +592,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const app = initializeApp({
       databaseURL: "https://control-humedad-2431e-default-rtdb.europe-west1.firebasedatabase.app"
@@ -722,9 +600,15 @@
     const db = getDatabase(app);
 
     let currentData = null;
+    let historyData = [];
+    let configData = { margenAbrirHA: 1.5, hrMinAbrir: 60, tempMinCerrar: 16.5, modoNoche: true, nocheInicio: 23, nocheFin: 8 };
+    let bestForecast = null;
     let lastTimestampMs = null;
     let activeSheet = null;
     let quoteIndex = 0;
+
+    // Sesión de ventilación (persiste en localStorage)
+    let ventSession = JSON.parse(localStorage.getItem("ventSession") || "null");
 
     const ICON_WIND = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path></svg>`;
     const ICON_LOCK = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
@@ -734,62 +618,116 @@
       abrir: [
         "«Aire que corre, humedad que muere.» ¡Abre de par en par!",
         "«A ventana abierta, el moho se despierta… y sale corriendo.»",
-        "Tu piso pide aire fresco a gritos. Diez minutos y como nuevo.",
-        "Hoy la física juega a tu favor: aunque fuera parezca húmedo, el aire entra más seco."
+        "Tu piso pide aire fresco a gritos. Diez minutos y como nuevo."
       ],
       cerrar: [
         "«En boca cerrada no entran moscas, y en ventana cerrada no entra humedad.»",
         "Mejor todo cerrado: hoy el aire de fuera viene con más agua que una esponja.",
-        "«Cuando el aire de fuera pesa, cierra el balcón y pon la mesa.»",
-        "Hoy no compensa ventilar; deja las ventanas quietas y ahorra calefacción."
+        "«Cuando el aire de fuera pesa, cierra el balcón y pon la mesa.»"
       ],
       humedo: [
         "Con esta humedad interior, en dos días te salen setas en el rodapié.",
-        "«Humedad en el salón, deshumidificador en acción.»",
-        "Nivel de humedad: selva tropical gallega en hora punta."
+        "«Humedad en el salón, deshumidificador en acción.»"
       ],
       frio: [
         "«Cuando el grajo vuela bajo, hace un frío del carajo.»",
-        "Fuera hace rasca, pero el aire frío es oro puro para secar la casa rápido.",
-        "«Aire frío y seco, seca la casa en un momento.»"
+        "Fuera hace rasca, pero el aire frío es oro puro para secar la casa rápido."
       ],
       sano: [
         "«Casa seca y bien aireada, salud asegurada.»",
-        "Ambiente de diez: ni demasiado seco ni húmedo. Da gusto estar aquí.",
-        "Tus paredes te están dando las gracias ahora mismo."
+        "Ambiente de diez: ni demasiado seco ni húmedo. Da gusto estar aquí."
       ]
     };
 
-    function getContextualQuotes(type, d) {
-      if (!d) return FRASES.sano;
-      if (type === "hero" || type === "sim") return d.recomendar_abrir ? FRASES.abrir : FRASES.cerrar;
-      if (type === "exterior") return d.exterior.temp < 13 ? FRASES.frio : (d.recomendar_abrir ? FRASES.abrir : FRASES.cerrar);
-      if (type === "mold" || type === "interior") return d.interior.hr >= 65 ? FRASES.humedo : FRASES.sano;
-      return d.recomendar_abrir ? FRASES.abrir : FRASES.cerrar;
+    function calcHA(T, HR) {
+      const es = 6.112 * Math.exp((17.67 * T) / (T + 243.5));
+      return (es * HR * 2.1674) / (273.15 + T);
     }
-
     function calcVPD(T, HR) {
       const svp = 0.61078 * Math.exp((17.27 * T) / (T + 237.3));
       return svp * (1 - HR / 100);
     }
-
     function calcSatHA(T) {
       const es = 6.112 * Math.exp((17.67 * T) / (T + 243.5));
       return (es * 100 * 2.1674) / (273.15 + T);
     }
 
-    function calcSensacion(T, HR) {
-      // Humidex simplificado para interiores/exteriores templados
-      const e = 6.112 * Math.exp((17.67 * T) / (T + 243.5)) * (HR / 100);
-      return T + 0.5555 * (e - 10) * 0.35;
+    // Open-Meteo: Mejor hora para ventilar en las próximas 12h (Vigo)
+    async function fetchBestWindow() {
+      try {
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=42.2406&longitude=-8.7207&hourly=temperature_2m,relative_humidity_2m&timezone=Europe%2FMadrid&forecast_days=2";
+        const res = await fetch(url);
+        const json = await res.json();
+        const now = Date.now();
+        let best = null;
+        for (let i = 0; i < json.hourly.time.length; i++) {
+          const tMs = new Date(json.hourly.time[i]).getTime();
+          if (tMs >= now && tMs <= now + 12 * 3600 * 1000) {
+            const temp = json.hourly.temperature_2m[i];
+            const hr = json.hourly.relative_humidity_2m[i];
+            const ha = calcHA(temp, hr);
+            if (!best || ha < best.ha) {
+              best = { hora: json.hourly.time[i].slice(11, 16), temp, hr, ha };
+            }
+          }
+        }
+        bestForecast = best;
+      } catch (e) { console.log("Open-Meteo error", e); }
     }
+    fetchBestWindow();
+
+    // Generador de gráfica SVG minimalista
+    function buildSparkline(values, color) {
+      if (!values || values.length < 2) {
+        return `<div style="font-size:0.75rem;color:var(--muted);text-align:center;padding:18px 0;">Recopilando historial (1 punto cada 30 min)...</div>`;
+      }
+      const min = Math.min(...values) - 1;
+      const max = Math.max(...values) + 1;
+      const range = max - min || 1;
+      const pts = values.map((v, i) => {
+        const x = (i / (values.length - 1)) * 300;
+        const y = 66 - ((v - min) / range) * 58;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+      return `
+        <svg class="chart-svg" viewBox="0 0 300 72" preserveAspectRatio="none">
+          <polyline fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+        </svg>`;
+    }
+
+    function updateVentButton() {
+      const btn = document.getElementById("btn-vent");
+      const lbl = document.getElementById("vent-label");
+      if (!ventSession) {
+        btn.classList.remove("running");
+        lbl.textContent = "Ventilar";
+        return;
+      }
+      btn.classList.add("running");
+      const sec = Math.max(0, Math.floor((Date.now() - ventSession.startMs) / 1000));
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      lbl.textContent = `${m}:${s}`;
+    }
+
+    document.getElementById("btn-vent").addEventListener("click", () => {
+      if (!ventSession) {
+        if (!currentData) return;
+        ventSession = { startMs: Date.now(), startHR: currentData.interior.hr, startT: currentData.interior.temp };
+        localStorage.setItem("ventSession", JSON.stringify(ventSession));
+        updateVentButton();
+      } else {
+        openSheet("vent");
+      }
+    });
+
+    document.getElementById("btn-cfg").addEventListener("click", () => openSheet("config"));
 
     function updateTimeDisplay() {
       if (!lastTimestampMs) return;
       const diffSec = Math.max(0, Math.floor((Date.now() - lastTimestampMs) / 1000));
       const dot = document.getElementById("status-dot");
       const statusText = document.getElementById("status-text");
-
       if (diffSec < 300) {
         dot.className = "dot online";
         statusText.textContent = diffSec < 60 ? "En vivo · ahora" : `En vivo · hace ${Math.floor(diffSec / 60)} min`;
@@ -797,132 +735,125 @@
         dot.className = "dot stale";
         statusText.textContent = `Sin señal hace ${Math.floor(diffSec / 60)} min`;
       }
-
       const hora = new Date(lastTimestampMs).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       document.getElementById("actualizado").textContent = `Última lectura: ${hora}`;
     }
 
     function renderSheet(type) {
-      if (!currentData) return;
-      const d = currentData;
       const titleEl = document.getElementById("sheet-title");
       const bodyEl = document.getElementById("sheet-body");
-      const quotes = getContextualQuotes(type, d);
-      const quote = quotes[quoteIndex % quotes.length];
 
+      if (type === "config") {
+        titleEl.textContent = "Ajustes y Modo Noche";
+        bodyEl.innerHTML = `
+          <div class="cfg-row">
+            <label>Modo Noche (sin avisos)<small>Silencia notificaciones push</small></label>
+            <input id="c-noche" type="checkbox" ${configData.modoNoche ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--green);" />
+          </div>
+          <div class="cfg-row">
+            <label>Inicio silencio (hora)<small>Ej: 23 para las 23:00</small></label>
+            <input id="c-ini" class="cfg-input" type="number" min="0" max="23" value="${configData.nocheInicio}" />
+          </div>
+          <div class="cfg-row">
+            <label>Fin silencio (hora)<small>Ej: 8 para las 08:00</small></label>
+            <input id="c-fin" class="cfg-input" type="number" min="0" max="23" value="${configData.nocheFin}" />
+          </div>
+          <div class="cfg-row">
+            <label>HR mínima para avisar (%)<small>No avisa si dentro estás por debajo</small></label>
+            <input id="c-hr" class="cfg-input" type="number" min="40" max="85" value="${configData.hrMinAbrir}" />
+          </div>
+          <div class="cfg-row">
+            <label>Margen HA para abrir (g/m³)<small>Diferencia mínima exterior/interior</small></label>
+            <input id="c-ha" class="cfg-input" type="number" step="0.1" min="0.5" max="5" value="${configData.margenAbrirHA}" />
+          </div>
+          <div class="cfg-row">
+            <label>Temp. mínima interior (°C)<small>Avisa cerrar si baja de aquí</small></label>
+            <input id="c-tmin" class="cfg-input" type="number" step="0.5" min="10" max="22" value="${configData.tempMinCerrar}" />
+          </div>
+          <button id="btn-save-cfg" class="btn-save">Guardar en el ESP32</button>`;
+
+        document.getElementById("btn-save-cfg").addEventListener("click", async () => {
+          const newCfg = {
+            modoNoche: document.getElementById("c-noche").checked,
+            nocheInicio: Number(document.getElementById("c-ini").value),
+            nocheFin: Number(document.getElementById("c-fin").value),
+            hrMinAbrir: Number(document.getElementById("c-hr").value),
+            margenAbrirHA: Number(document.getElementById("c-ha").value),
+            tempMinCerrar: Number(document.getElementById("c-tmin").value)
+          };
+          await set(ref(db, "config"), newCfg);
+          closeSheet();
+        });
+        return;
+      }
+
+      if (type === "vent" && ventSession && currentData) {
+        titleEl.textContent = "Sesión de ventilación";
+        const mins = Math.max(1, Math.floor((Date.now() - ventSession.startMs) / 60000));
+        const dHR = currentData.interior.hr - ventSession.startHR;
+        const dT = (currentData.interior.temp - ventSession.startT).toFixed(1);
+        bodyEl.innerHTML = `
+          <div class="stat-grid">
+            <div class="stat-box"><div class="lbl">Tiempo abierto</div><div class="val">${mins} min</div><div class="sub">Ideal: 10-15 min</div></div>
+            <div class="stat-box"><div class="lbl">Cambio HR</div><div class="val" style="color:${dHR < 0 ? 'var(--green)' : 'var(--red)'}">${dHR > 0 ? '+' : ''}${dHR}%</div><div class="sub">Desde ${ventSession.startHR}%</div></div>
+            <div class="stat-box"><div class="lbl">Cambio Temp.</div><div class="val">${dT > 0 ? '+' : ''}${dT} °C</div><div class="sub">Desde ${ventSession.startT.toFixed(1)}°</div></div>
+            <div class="stat-box"><div class="lbl">Ahora dentro</div><div class="val">${currentData.interior.hr}%</div><div class="sub">${currentData.interior.temp.toFixed(1)} °C</div></div>
+          </div>
+          <button id="btn-stop-vent" class="btn-save" style="background:var(--red);">Terminar ventilación</button>`;
+        document.getElementById("btn-stop-vent").addEventListener("click", () => {
+          ventSession = null;
+          localStorage.removeItem("ventSession");
+          updateVentButton();
+          closeSheet();
+        });
+        return;
+      }
+
+      if (!currentData) return;
+      const d = currentData;
       const diffHA = d.interior.ha - d.exterior.ha;
       const hrEst = Math.min(100, Math.round((d.exterior.ha / calcSatHA(d.interior.temp)) * 100));
-      const margenRocio = d.interior.temp - d.interior.rocio;
-
+      const quotes = d.recomendar_abrir ? FRASES.abrir : FRASES.cerrar;
       let html = "";
 
       if (type === "hero") {
         titleEl.textContent = d.recomendar_abrir ? "Ventilación recomendada" : "Mantener cerrado";
-        const litrosPiso = Math.abs(diffHA * 200 / 1000).toFixed(2); // ~200m³ de aire en un piso medio
-        html = `
-          <p class="sheet-desc">${d.recomendar_abrir
-            ? "El aire exterior contiene menos agua real por metro cúbico. Hacer ventilación cruzada 10-15 minutos renovará el aire y secará el piso sin enfriar demasiado las paredes."
-            : "Ahora mismo abrir las ventanas no ayuda a secar el piso (o tu humedad interior ya está en un nivel saludable)."}</p>
+        if (bestForecast) {
+          html += `<div class="forecast-box"><strong>Mejor ventana (próximas 12h): ${bestForecast.hora} h</strong>Aire exterior previsto: ${bestForecast.temp.toFixed(1)} °C · ${bestForecast.hr}% HR (${bestForecast.ha.toFixed(1)} g/m³)</div>`;
+        }
+        html += `
           <div class="stat-grid">
-            <div class="stat-box">
-              <div class="lbl">Diferencia HA</div>
-              <div class="val">${diffHA >= 0 ? "-" : "+"}${Math.abs(diffHA).toFixed(1)} g/m³</div>
-              <div class="sub">${diffHA >= 0 ? "Menos agua fuera" : "Más agua fuera"}</div>
-            </div>
-            <div class="stat-box">
-              <div class="lbl">Balance en piso</div>
-              <div class="val">${litrosPiso} L</div>
-              <div class="sub">${diffHA >= 0 ? "Agua evacuable (~80m²)" : "Agua que entraría"}</div>
-            </div>
-            <div class="stat-box">
-              <div class="lbl">Tiempo ideal</div>
-              <div class="val">${d.recomendar_abrir ? "10 - 15 min" : "0 min"}</div>
-              <div class="sub">${d.recomendar_abrir ? "Ventilación cruzada" : "Espera a que baje HA"}</div>
-            </div>
-            <div class="stat-box">
-              <div class="lbl">HR estimada</div>
-              <div class="val">~${hrEst}%</div>
-              <div class="sub">Al atemperar aire</div>
-            </div>
+            <div class="stat-box"><div class="lbl">Diferencia HA</div><div class="val">${diffHA >= 0 ? "-" : "+"}${Math.abs(diffHA).toFixed(1)} g/m³</div><div class="sub">${diffHA >= 0 ? "Menos agua fuera" : "Más agua fuera"}</div></div>
+            <div class="stat-box"><div class="lbl">HR estimada</div><div class="val">~${hrEst}%</div><div class="sub">Al atemperar aire</div></div>
           </div>`;
       } else if (type === "interior" || type === "exterior") {
         const isIn = type === "interior";
         const s = isIn ? d.interior : d.exterior;
-        const vpd = calcVPD(s.temp, s.hr);
-        const sens = calcSensacion(s.temp, s.hr);
-        titleEl.textContent = isIn ? "Sensor Interior" : "Sensor Exterior";
+        const hrArr = historyData.map(p => isIn ? p.iH : p.oH);
+        titleEl.textContent = isIn ? "Sensor Interior (24h)" : "Sensor Exterior (24h)";
         html = `
-          <div class="stat-grid">
-            <div class="stat-box">
-              <div class="lbl">Temperatura</div>
-              <div class="val">${s.temp.toFixed(1)} °C</div>
-              <div class="sub">Sensación: ~${sens.toFixed(1)} °C</div>
-            </div>
-            <div class="stat-box">
-              <div class="lbl">Humedad Relativa</div>
-              <div class="val">${s.hr}%</div>
-              <div class="sub">${s.hr > 60 ? "Alta" : (s.hr < 40 ? "Seca" : "Confort óptimo")}</div>
-            </div>
-            <div class="stat-box">
-              <div class="lbl">Humedad Absoluta</div>
-              <div class="val">${s.ha.toFixed(1)} g/m³</div>
-              <div class="sub">Agua real en el aire</div>
-            </div>
-            <div class="stat-box">
-              <div class="lbl">Punto de Rocío</div>
-              <div class="val">${s.rocio.toFixed(1)} °C</div>
-              <div class="sub">VPD: ${vpd.toFixed(2)} kPa</div>
-            </div>
+          <div class="chart-box">
+            <div class="chart-title"><span>Humedad Relativa (24h)</span><span>${hrArr.length ? Math.min(...hrArr) + '% - ' + Math.max(...hrArr) + '%' : '--'}</span></div>
+            ${buildSparkline(hrArr, isIn ? "#0284c7" : "#10b981")}
           </div>
-          <div class="lbl" style="font-size:0.7rem;color:var(--muted);font-weight:700;text-transform:uppercase;">Zona de confort (HR)</div>
-          <div class="comfort-bar"><div class="comfort-marker" style="left:${Math.min(98, Math.max(2, s.hr))}%"></div></div>
-          <div class="comfort-labels"><span>Seco (&lt;40%)</span><span>Óptimo (40-60%)</span><span>Húmedo (&gt;60%)</span></div>`;
+          <div class="stat-grid">
+            <div class="stat-box"><div class="lbl">Temperatura</div><div class="val">${s.temp.toFixed(1)} °C</div><div class="sub">Rocío: ${s.rocio.toFixed(1)} °C</div></div>
+            <div class="stat-box"><div class="lbl">Batería SwitchBot</div><div class="val">${s.bat != null ? s.bat + '%' : '--'}</div><div class="sub">${s.bat != null && s.bat < 20 ? 'Cambiar pilas pronto' : 'Nivel correcto'}</div></div>
+          </div>`;
       } else if (type === "sim") {
         titleEl.textContent = "Simulador de ventilación";
-        const deltaHR = d.interior.hr - hrEst;
-        html = `
-          <p class="sheet-desc">Si renuevas el aire de casa con el exterior (${d.exterior.temp.toFixed(1)} °C al ${d.exterior.hr}%) y luego se calienta hasta tus ${d.interior.temp.toFixed(1)} °C interiores, la humedad relativa quedaría así:</p>
-          <div class="stat-grid">
-            <div class="stat-box">
-              <div class="lbl">Ahora dentro</div>
-              <div class="val">${d.interior.hr}%</div>
-              <div class="sub">${d.interior.ha.toFixed(1)} g/m³</div>
-            </div>
-            <div class="stat-box">
-              <div class="lbl">Tras ventilar</div>
-              <div class="val" style="color:${deltaHR > 4 ? 'var(--green)' : (deltaHR < -2 ? 'var(--red)' : 'var(--amber)')}">~${hrEst}%</div>
-              <div class="sub">${deltaHR > 0 ? `Bajaría ${deltaHR} puntos` : `Subiría ${Math.abs(deltaHR)} puntos`}</div>
-            </div>
-          </div>`;
+        html = `<p class="sheet-desc">Si renuevas el aire con el exterior (${d.exterior.temp.toFixed(1)} °C al ${d.exterior.hr}%) y se atempera a tus ${d.interior.temp.toFixed(1)} °C, tu humedad pasaría del <strong>${d.interior.hr}%</strong> al <strong>~${hrEst}%</strong>.</p>`;
       } else if (type === "mold") {
         titleEl.textContent = "Riesgo de condensación";
-        html = `
-          <p class="sheet-desc">El agua del aire se condensa en cualquier superficie (cristales, puentes térmicos o esquinas frías) que baje de <strong>${d.interior.rocio.toFixed(1)} °C</strong>.</p>
-          <div class="stat-grid">
-            <div class="stat-box">
-              <div class="lbl">Temp. crítica</div>
-              <div class="val">${d.interior.rocio.toFixed(1)} °C</div>
-              <div class="sub">Punto de rocío actual</div>
-            </div>
-            <div class="stat-box">
-              <div class="lbl">Margen térmico</div>
-              <div class="val">${margenRocio.toFixed(1)} °C</div>
-              <div class="sub">${margenRocio <= 4.5 ? "Muy ajustado" : "Margen seguro"}</div>
-            </div>
-          </div>`;
+        const margen = d.interior.temp - d.interior.rocio;
+        html = `<p class="sheet-desc">El agua condensa en cualquier pared o cristal por debajo de <strong>${d.interior.rocio.toFixed(1)} °C</strong>. Tu margen actual es de <strong>${margen.toFixed(1)} °C</strong>.</p>`;
       }
 
-      html += `
-        <div class="quote-box">
-          <p id="sheet-quote">${quote}</p>
-          <button id="btn-next-quote" class="quote-refresh" title="Otro refrán">${ICON_REFRESH}</button>
-        </div>`;
-
+      html += `<div class="quote-box"><p id="sheet-quote">${quotes[quoteIndex % quotes.length]}</p><button id="btn-next-quote" class="quote-refresh">${ICON_REFRESH}</button></div>`;
       bodyEl.innerHTML = html;
       document.getElementById("btn-next-quote").addEventListener("click", () => {
         quoteIndex++;
-        const nextQ = quotes[quoteIndex % quotes.length];
-        document.getElementById("sheet-quote").textContent = nextQ;
+        document.getElementById("sheet-quote").textContent = quotes[quoteIndex % quotes.length];
       });
     }
 
@@ -931,35 +862,35 @@
       renderSheet(type);
       document.getElementById("backdrop").classList.add("open");
       document.getElementById("sheet").classList.add("open");
-      document.getElementById("sheet").setAttribute("aria-hidden", "false");
     }
-
     function closeSheet() {
       activeSheet = null;
       document.getElementById("backdrop").classList.remove("open");
       document.getElementById("sheet").classList.remove("open");
-      document.getElementById("sheet").setAttribute("aria-hidden", "true");
     }
 
-    document.querySelectorAll(".tappable").forEach(el => {
-      el.addEventListener("click", () => openSheet(el.dataset.sheet));
-    });
+    document.querySelectorAll(".tappable").forEach(el => el.addEventListener("click", () => openSheet(el.dataset.sheet)));
     document.getElementById("backdrop").addEventListener("click", closeSheet);
     document.getElementById("sheet-close").addEventListener("click", closeSheet);
 
+    // Escuchar /config y /historial
+    onValue(ref(db, "config"), (snap) => { if (snap.val()) configData = { ...configData, ...snap.val() }; });
+    onValue(ref(db, "historial"), (snap) => {
+      const val = snap.val();
+      historyData = Array.isArray(val) ? val : (val ? Object.values(val) : []);
+      if (activeSheet === "interior" || activeSheet === "exterior") renderSheet(activeSheet);
+    });
+
+    // Escuchar /clima en tiempo real
     onValue(ref(db, "clima"), (snapshot) => {
       const d = snapshot.val();
       if (!d) return;
       currentData = d;
 
       let ts = d.ultima_actualizacion || 0;
-      if (ts > 1e12) lastTimestampMs = ts;
-      else if (ts > 1700000000) lastTimestampMs = ts * 1000;
-      else lastTimestampMs = Date.now();
-
+      lastTimestampMs = ts > 1e12 ? ts : (ts > 1700000000 ? ts * 1000 : Date.now());
       updateTimeDisplay();
 
-      // Hero
       const diffHA = d.interior.ha - d.exterior.ha;
       const hero = document.getElementById("hero");
       hero.className = "hero tappable " + (d.recomendar_abrir ? "abrir" : "cerrar");
@@ -969,7 +900,29 @@
       document.getElementById("diff-ha").textContent = (diffHA >= 0 ? `-${diffHA.toFixed(1)}` : `+${Math.abs(diffHA).toFixed(1)}`) + " g/m³";
       document.getElementById("hero-icon").innerHTML = d.recomendar_abrir ? ICON_WIND : ICON_LOCK;
 
-      // Tarjetas
+      // Baterías
+      const setBat = (id, b) => {
+        const el = document.getElementById(id);
+        if (b == null) { el.textContent = ""; return; }
+        el.textContent = `${b}%`;
+        el.className = "bat-mini" + (b < 20 ? " low" : "");
+      };
+      setBat("in-bat", d.interior.bat);
+      setBat("out-bat", d.exterior.bat);
+
+      // Tendencias respecto al último punto del historial
+      const setTrend = (id, curr, prev) => {
+        const el = document.getElementById(id);
+        if (prev == null) { el.textContent = ""; return; }
+        if (curr > prev + 1) { el.textContent = "↑"; el.className = "trend up"; }
+        else if (curr < prev - 1) { el.textContent = "↓"; el.className = "trend down"; }
+        else { el.textContent = "→"; el.className = "trend flat"; }
+      };
+      const lastH = historyData.length ? historyData[historyData.length - 1] : null;
+      setTrend("in-trend", d.interior.hr, lastH?.iH);
+      setTrend("out-trend", d.exterior.hr, lastH?.oH);
+
+      // Sensores
       document.getElementById("in-temp").textContent = `${d.interior.temp.toFixed(1)}°`;
       document.getElementById("in-hr").textContent = `${d.interior.hr}% HR`;
       document.getElementById("in-ha").textContent = `${d.interior.ha.toFixed(1)} g/m³`;
@@ -982,55 +935,37 @@
       document.getElementById("out-rocio").textContent = `${d.exterior.rocio.toFixed(1)} °C`;
       document.getElementById("out-vpd").textContent = `${calcVPD(d.exterior.temp, d.exterior.hr).toFixed(2)} kPa`;
 
-      // Barras HA
+      // Barras
       const maxHA = Math.max(20, d.interior.ha, d.exterior.ha);
       document.getElementById("bar-in-val").textContent = `${d.interior.ha.toFixed(1)} g/m³`;
       document.getElementById("bar-out-val").textContent = `${d.exterior.ha.toFixed(1)} g/m³`;
       document.getElementById("bar-in").style.width = `${Math.min(100, (d.interior.ha / maxHA) * 100)}%`;
       document.getElementById("bar-out").style.width = `${Math.min(100, (d.exterior.ha / maxHA) * 100)}%`;
 
-      // Simulador
+      // Simulador y Condensación
       const hrEst = Math.min(100, Math.round((d.exterior.ha / calcSatHA(d.interior.temp)) * 100));
       const simBadge = document.getElementById("sim-badge");
       simBadge.textContent = `${hrEst}%`;
-      if (hrEst < d.interior.hr - 4) {
-        document.getElementById("sim-text").textContent = `Baja del ${d.interior.hr}% al ~${hrEst}%`;
-        simBadge.className = "metric-pill good";
-      } else if (hrEst <= d.interior.hr + 2) {
-        document.getElementById("sim-text").textContent = "Sin apenas cambio";
-        simBadge.className = "metric-pill warn";
-      } else {
-        document.getElementById("sim-text").textContent = `Sube al ~${hrEst}%`;
-        simBadge.className = "metric-pill bad";
-      }
+      if (hrEst < d.interior.hr - 4) { document.getElementById("sim-text").textContent = `Baja del ${d.interior.hr}% al ~${hrEst}%`; simBadge.className = "metric-pill good"; }
+      else if (hrEst <= d.interior.hr + 2) { document.getElementById("sim-text").textContent = "Sin apenas cambio"; simBadge.className = "metric-pill warn"; }
+      else { document.getElementById("sim-text").textContent = `Sube al ~${hrEst}%`; simBadge.className = "metric-pill bad"; }
 
-      // Riesgo de condensación
       const margenRocio = d.interior.temp - d.interior.rocio;
       const moldBadge = document.getElementById("mold-badge");
       document.getElementById("mold-sub").textContent = `Margen: ${margenRocio.toFixed(1)} °C`;
-      if (d.interior.hr >= 70 || margenRocio <= 4.5) {
-        document.getElementById("mold-text").textContent = "Riesgo alto";
-        moldBadge.textContent = "Alto";
-        moldBadge.className = "metric-pill bad";
-      } else if (d.interior.hr >= 60 || margenRocio <= 6.5) {
-        document.getElementById("mold-text").textContent = "Vigilar zonas frías";
-        moldBadge.textContent = "Medio";
-        moldBadge.className = "metric-pill warn";
-      } else {
-        document.getElementById("mold-text").textContent = "Ambiente sano";
-        moldBadge.textContent = "Bajo";
-        moldBadge.className = "metric-pill good";
-      }
+      if (d.interior.hr >= 70 || margenRocio <= 4.5) { document.getElementById("mold-text").textContent = "Riesgo alto"; moldBadge.textContent = "Alto"; moldBadge.className = "metric-pill bad"; }
+      else if (d.interior.hr >= 60 || margenRocio <= 6.5) { document.getElementById("mold-text").textContent = "Vigilar zonas frías"; moldBadge.textContent = "Medio"; moldBadge.className = "metric-pill warn"; }
+      else { document.getElementById("mold-text").textContent = "Ambiente sano"; moldBadge.textContent = "Bajo"; moldBadge.className = "metric-pill good"; }
 
-      // Refrán rápido en el pie
-      const footerQuotes = getContextualQuotes("hero", d);
-      document.getElementById("footer-quote").textContent = footerQuotes[0];
+      const fQuotes = d.recomendar_abrir ? FRASES.abrir : FRASES.cerrar;
+      document.getElementById("footer-quote").textContent = fQuotes[0];
 
-      // Si hay un panel abierto, refrescarlo en vivo
-      if (activeSheet) renderSheet(activeSheet);
+      if (activeSheet && activeSheet !== "config") renderSheet(activeSheet);
     });
 
     setInterval(updateTimeDisplay, 30000);
+    setInterval(updateVentButton, 1000);
+    updateVentButton();
 
     document.getElementById("btn-notif").addEventListener("click", () => {
       window.OneSignalDeferred.push(async function(OneSignal) {
