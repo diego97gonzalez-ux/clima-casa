@@ -452,9 +452,10 @@
     .vent-hr-badge.flat { background: var(--surface-2); color: var(--muted); }
     .vent-temp-sub { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
 
-    .chart-box { background: var(--bg); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
-    .chart-title { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
-    .chart-svg { width: 100%; height: 68px; display: block; overflow: visible; }
+    .chart-box { background: var(--bg); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; user-select: none; -webkit-user-select: none; }
+    .chart-title { display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+    .chart-readout { font-variant-numeric: tabular-nums; transition: color 0.15s ease; }
+    .chart-svg { width: 100%; height: 68px; display: block; overflow: visible; touch-action: none; cursor: crosshair; }
 
     .forecast-box { background: var(--green-soft); border: 1px solid var(--green-border); border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.82rem; color: #065f46; }
     .forecast-box strong { display: block; margin-bottom: 2px; }
@@ -802,19 +803,95 @@
     fetchVigoWeather();
     setInterval(fetchVigoWeather, 900000);
 
-    function buildSparkline(values, color) {
+    // Gráfica SVG interactiva (mantiene aspecto limpio en reposo y muestra valor + hora al tocar/deslizar)
+    function formatPointHour(ts) {
+      if (!ts) return "";
+      const ms = ts > 1e12 ? ts : (ts > 1700000000 ? ts * 1000 : 0);
+      if (!ms) return "";
+      return new Date(ms).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function buildInteractiveChart(chartId, title, values, times, color, unit, decimals) {
       if (!values || values.length < 2) {
-        return `<div style="font-size:0.75rem;color:var(--muted);text-align:center;padding:16px 0;">Recopilando historial (1 punto cada 30 min)...</div>`;
+        return `
+          <div class="chart-box">
+            <div class="chart-title"><span>${title}</span><span>--</span></div>
+            <div style="font-size:0.75rem;color:var(--muted);text-align:center;padding:16px 0;">Recopilando historial (1 punto cada 30 min)...</div>
+          </div>`;
       }
-      const min = Math.min(...values) - 0.5;
-      const max = Math.max(...values) + 0.5;
-      const range = max - min || 1;
-      const pts = values.map((v, i) => {
-        const x = (i / (values.length - 1)) * 300;
-        const y = 62 - ((v - min) / range) * 54;
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      }).join(" ");
-      return `<svg class="chart-svg" viewBox="0 0 300 68" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}" /></svg>`;
+      const minVal = Math.min(...values);
+      const maxVal = Math.max(...values);
+      const padMin = minVal - 0.5;
+      const padMax = maxVal + 0.5;
+      const range = padMax - padMin || 1;
+
+      const ptsArr = values.map((v, i) => ({
+        x: (i / (values.length - 1)) * 300,
+        y: 62 - ((v - padMin) / range) * 54,
+        v,
+        t: times[i]
+      }));
+
+      const polyPts = ptsArr.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      const defaultRange = `${minVal.toFixed(decimals)}${unit} - ${maxVal.toFixed(decimals)}${unit}`;
+
+      return {
+        html: `
+          <div class="chart-box" id="${chartId}">
+            <div class="chart-title">
+              <span>${title}</span>
+              <span class="chart-readout">${defaultRange}</span>
+            </div>
+            <svg class="chart-svg" viewBox="0 0 300 68" preserveAspectRatio="none">
+              <polyline fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${polyPts}" />
+              <g class="chart-cursor" style="display:none;">
+                <line class="c-line" x1="0" y1="2" x2="0" y2="66" stroke="${color}" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.65" />
+                <circle class="c-dot" cx="0" cy="0" r="4.5" fill="${color}" stroke="#ffffff" stroke-width="2" />
+              </g>
+            </svg>
+          </div>`,
+        setup: () => {
+          const box = document.getElementById(chartId);
+          if (!box) return;
+          const svg = box.querySelector(".chart-svg");
+          const readout = box.querySelector(".chart-readout");
+          const cursor = box.querySelector(".chart-cursor");
+          const line = box.querySelector(".c-line");
+          const dot = box.querySelector(".c-dot");
+
+          const showAtClientX = (clientX) => {
+            const rect = svg.getBoundingClientRect();
+            const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+            const idx = Math.round(ratio * (ptsArr.length - 1));
+            const pt = ptsArr[idx];
+            cursor.style.display = "block";
+            line.setAttribute("x1", pt.x.toFixed(1));
+            line.setAttribute("x2", pt.x.toFixed(1));
+            dot.setAttribute("cx", pt.x.toFixed(1));
+            dot.setAttribute("cy", pt.y.toFixed(1));
+            const hora = formatPointHour(pt.t);
+            readout.textContent = `${pt.v.toFixed(decimals)}${unit}${hora ? " · " + hora : ""}`;
+            readout.style.color = color;
+          };
+
+          const reset = () => {
+            cursor.style.display = "none";
+            readout.textContent = defaultRange;
+            readout.style.color = "";
+          };
+
+          svg.addEventListener("pointerdown", (e) => {
+            svg.setPointerCapture(e.pointerId);
+            showAtClientX(e.clientX);
+          });
+          svg.addEventListener("pointermove", (e) => {
+            if (e.buttons > 0 || e.pointerType === "mouse") showAtClientX(e.clientX);
+          });
+          svg.addEventListener("pointerup", reset);
+          svg.addEventListener("pointercancel", reset);
+          svg.addEventListener("pointerleave", reset);
+        }
+      };
     }
 
     function updateVentButton() {
@@ -1045,6 +1122,7 @@
       const hrEst = Math.min(100, Math.round((d.exterior.ha / calcSatHA(d.interior.temp)) * 100));
       const quotes = d.recomendar_abrir ? FRASES.abrir : FRASES.cerrar;
       let html = "";
+      const chartSetups = [];
 
       if (type === "hero") {
         titleEl.textContent = d.recomendar_abrir ? "Ventilación recomendada" : "Mantener cerrado";
@@ -1061,20 +1139,23 @@
         const s = isIn ? d.interior : d.exterior;
         const hrArr = historyData.map(p => isIn ? p.iH : p.oH);
         const tArr  = historyData.map(p => isIn ? p.iT : p.oT);
+        const times = historyData.map(p => p.t);
         titleEl.textContent = isIn ? "Sensor Interior (24h)" : "Sensor Exterior (24h)";
-        html = `
-          <div class="chart-box">
-            <div class="chart-title"><span>Humedad Relativa (24h)</span><span>${hrArr.length ? Math.min(...hrArr) + '% - ' + Math.max(...hrArr) + '%' : '--'}</span></div>
-            ${buildSparkline(hrArr, isIn ? "#0284c7" : "#10b981")}
-          </div>
-          <div class="chart-box">
-            <div class="chart-title"><span>Temperatura (24h)</span><span>${tArr.length ? Math.min(...tArr).toFixed(1) + '° - ' + Math.max(...tArr).toFixed(1) + '°' : '--'}</span></div>
-            ${buildSparkline(tArr, isIn ? "#f59e0b" : "#f97316")}
-          </div>
+
+        const hrChart = buildInteractiveChart("chart-hr", "Humedad Relativa (24h)", hrArr, times, isIn ? "#0284c7" : "#10b981", "%", 0);
+        const tChart  = buildInteractiveChart("chart-t", "Temperatura (24h)", tArr, times, isIn ? "#f59e0b" : "#f97316", "°", 1);
+
+        html = (typeof hrChart === "string" ? hrChart : hrChart.html)
+             + (typeof tChart === "string" ? tChart : tChart.html)
+             + `
           <div class="stat-grid">
             <div class="stat-box"><div class="lbl">Temperatura</div><div class="val">${s.temp.toFixed(1)} °C</div><div class="sub">Rocío: ${s.rocio.toFixed(1)} °C</div></div>
             <div class="stat-box"><div class="lbl">Batería SwitchBot</div><div class="val">${s.bat != null ? s.bat + '%' : '--'}</div><div class="sub">${s.bat != null && s.bat < 20 ? 'Cambiar pilas pronto' : 'Nivel correcto'}</div></div>
           </div>`;
+
+        if (hrChart.setup) chartSetups.push(hrChart.setup);
+        if (tChart.setup) chartSetups.push(tChart.setup);
+
         if (!isIn) {
           html += `<button id="btn-go-vigo" class="btn-save" style="margin-top:0;margin-bottom:14px;background:var(--blue);">Ver previsión completa de Vigo</button>`;
         }
@@ -1090,6 +1171,7 @@
       html += `<div class="quote-box"><p id="sheet-quote">${quotes[quoteIndex % quotes.length]}</p><button id="btn-next-quote" class="quote-refresh">${ICON_REFRESH}</button></div>`;
       bodyEl.innerHTML = html;
 
+      chartSetups.forEach(fn => fn());
       document.getElementById("btn-go-vigo")?.addEventListener("click", () => renderSheet("vigo"));
       document.getElementById("btn-next-quote")?.addEventListener("click", () => {
         quoteIndex++;
