@@ -60,6 +60,11 @@
       70% { transform: scale(1); box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
       100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
     }
+    @keyframes pulseRed {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
     @keyframes breeze {
       0%, 100% { transform: translateX(-2px); opacity: 0.85; }
       50% { transform: translateX(3px); opacity: 1; }
@@ -110,7 +115,7 @@
     .title-group { min-width: 0; }
     .title-group h1 {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 700;
       letter-spacing: -0.025em;
       white-space: nowrap;
@@ -120,7 +125,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       color: var(--muted);
       margin-top: 1px;
     }
@@ -132,23 +137,23 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .pill-btn {
       height: 34px;
-      padding: 0 10px;
+      padding: 0 9px;
       border-radius: 11px;
       background: var(--surface);
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
       color: var(--text);
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
@@ -174,6 +179,7 @@
     }
     .icon-btn:active { transform: scale(0.9); }
     .icon-btn.active { color: var(--green); border-color: var(--green-border); background: var(--green-soft); }
+    .icon-btn.chat-btn { color: var(--blue); border-color: rgba(2, 132, 199, 0.16); background: var(--blue-soft); }
 
     /* Hero Banner */
     .hero {
@@ -408,6 +414,94 @@
 
     .sheet-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.5; margin: 0 0 14px; }
 
+    /* Chat Asistente */
+    .chat-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 44dvh;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 16px;
+      font-size: 0.84rem;
+      line-height: 1.42;
+      animation: fadeUp 0.25s ease both;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bg);
+      color: var(--text);
+      border-bottom-left-radius: 5px;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--text);
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+    }
+    .chat-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chat-chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 132, 199, 0.2);
+      background: var(--blue-soft);
+      color: #0369a1;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip:active { transform: scale(0.95); }
+
+    .chat-input-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-top: 4px;
+    }
+    .chat-input {
+      flex: 1;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: var(--bg);
+      padding: 0 13px;
+      font-size: 0.88rem;
+      color: var(--text);
+      outline: none;
+    }
+    .chat-input:focus { border-color: var(--blue); background: #ffffff; }
+    .chat-act-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .chat-act-btn.send { background: var(--text); color: #ffffff; }
+    .chat-act-btn.listening { background: var(--red); color: #ffffff; animation: pulseRed 1.4s infinite; }
+
     .wx-hero {
       display: flex;
       justify-content: space-between;
@@ -439,7 +533,6 @@
     .day-temps { display: flex; justify-content: flex-end; gap: 8px; font-weight: 700; }
     .day-min { color: var(--muted); font-weight: 600; }
 
-    /* Lista Histórico de Ventilaciones */
     .vent-list { background: var(--bg); border-radius: 16px; padding: 6px 12px; margin-top: 14px; }
     .vent-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; gap: 10px; }
     .vent-item + .vent-item { border-top: 1px solid var(--border); }
@@ -506,6 +599,9 @@
       <button id="btn-vent" class="pill-btn" title="Ventilación e histórico">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
         <span id="vent-label">Ventilar</span>
+      </button>
+      <button id="btn-chat" class="icon-btn chat-btn" title="Asistente Clima">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 10h.01"></path><path d="M12 10h.01"></path><path d="M16 10h.01"></path></svg>
       </button>
       <button id="btn-cfg" class="icon-btn" title="Ajustes y Modo Noche">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -673,6 +769,10 @@
     let activeSheet = null;
     let quoteIndex = 0;
 
+    let chatHistory = [
+      { role: "bot", text: "¡Hola! Pregúntame lo que quieras sobre la humedad, si compensa ventilar, si se seca la ropa hoy o el tiempo en Vigo." }
+    ];
+
     let ventSession = JSON.parse(localStorage.getItem("ventSession") || "null");
 
     const ICON_WIND = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path></svg>`;
@@ -771,6 +871,78 @@
       return (es * 100 * 2.1674) / (273.15 + T);
     }
 
+    // ================= MOTOR DEL ASISTENTE LOCAL =================
+    function answerAssistant(rawText) {
+      const q = rawText.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (!currentData) return "Todavía estoy conectando con los sensores. Dame un segundo y vuelve a preguntarme.";
+
+      const d = currentData;
+      const diffHA = d.interior.ha - d.exterior.ha;
+      const hrEst = Math.min(100, Math.round((d.exterior.ha / calcSatHA(d.interior.temp)) * 100));
+      const margenRocio = d.interior.temp - d.interior.rocio;
+      const vpdOut = calcVPD(d.exterior.temp, d.exterior.hr);
+      const isRaining = vigoWeather && (vigoWeather.current.precipitation > 0 || vigoWeather.current.weather_code >= 51);
+
+      // 1. Tender la ropa
+      if (q.includes("ropa") || q.includes("tender") || q.includes("secar")) {
+        const rainNext = vigoWeather ? Math.max(...vigoWeather.hourly.precipitation_probability.slice(0, 6)) : 0;
+        if (isRaining || rainNext >= 50) {
+          return `Hoy mejor tender dentro: en Vigo ${isRaining ? "está lloviendo ahora" : `hay un ${rainNext}% de probabilidad de lluvia en las próximas horas`}.`;
+        }
+        if (vpdOut >= 0.6) {
+          return `¡Sí! Buen momento para tender fuera. Hace ${d.exterior.temp.toFixed(1)} °C con ${d.exterior.hr}% de humedad (VPD ${vpdOut.toFixed(2)} kPa), secará bastante rápido.`;
+        }
+        return `Fuera no llueve, pero el aire está bastante húmedo (${d.exterior.hr}% HR, VPD ${vpdOut.toFixed(2)} kPa). Se secará, pero despacito.`;
+      }
+
+      // 2. Ventilar / abrir / cerrar
+      if (q.includes("ventil") || q.includes("abrir") || q.includes("cerrar") || q.includes("ventana")) {
+        if (q.includes("ultima") || q.includes("cuando se") || q.includes("historico")) {
+          if (!ventHistory.length) return "Todavía no hay ninguna ventilación guardada en el histórico.";
+          const last = ventHistory[0];
+          const dHR = last.endHR - last.startHR;
+          return `La última ventilación fue ${formatVentDate(last.startMs)} durante ${last.mins} min: la humedad pasó del ${last.startHR}% al ${last.endHR}% (${dHR > 0 ? "+" : ""}${dHR}%).`;
+        }
+        let resp = d.recomendar_abrir
+          ? `Sí, ahora compensa abrir unos 10-15 min: fuera hay ${diffHA.toFixed(1)} g/m³ menos de agua y tu humedad bajaría al ~${hrEst}%.`
+          : `Ahora mismo mejor dejar cerrado. ${d.motivo || ""}`;
+        if (d.recomendar_abrir && isRaining) resp += " Eso sí, en Vigo está lloviendo, así que abre en oscilobatiente.";
+        if (!d.recomendar_abrir && bestForecast) resp += ` La mejor hora en las próximas 12h será a las ${bestForecast.hora} h (${bestForecast.ha.toFixed(1)} g/m³).`;
+        return resp;
+      }
+
+      // 3. Condensación / moho / rocío
+      if (q.includes("condens") || q.includes("moho") || q.includes("rocio") || q.includes("cristal")) {
+        const nivel = (d.interior.hr >= 70 || margenRocio <= 4.5) ? "alto" : ((d.interior.hr >= 60 || margenRocio <= 6.5) ? "medio" : "bajo");
+        return `El riesgo de condensación es ${nivel}. El punto de rocío interior está en ${d.interior.rocio.toFixed(1)} °C (margen de ${margenRocio.toFixed(1)} °C respecto a tus ${d.interior.temp.toFixed(1)} °C).`;
+      }
+
+      // 4. Tiempo en Vigo / lluvia / viento
+      if (q.includes("vigo") || q.includes("tiempo") || q.includes("lluv") || q.includes("lluev") || q.includes("viento")) {
+        if (!vigoWeather) return "Aún estoy descargando la previsión de Vigo, prueba en unos segundos.";
+        const cur = vigoWeather.current;
+        const wx = getWeatherInfo(cur.weather_code).label;
+        return `En Vigo ahora: ${Math.round(cur.temperature_2m)} °C, ${wx.toLowerCase()}, viento de ${Math.round(cur.wind_speed_10m)} km/h y ${cur.precipitation} mm de lluvia.${bestForecast ? ` Mejor ventana para ventilar: ${bestForecast.hora} h.` : ""}`;
+      }
+
+      // 5. Batería
+      if (q.includes("bateria") || q.includes("pila")) {
+        return `Batería de los sensores: Interior al ${d.interior.bat != null ? d.interior.bat + "%" : "--"} y Exterior al ${d.exterior.bat != null ? d.exterior.bat + "%" : "--"}.`;
+      }
+
+      // 6. Temperatura / humedad
+      if (q.includes("temp") || q.includes("frio") || q.includes("calor") || q.includes("grado") || q.includes("humedad")) {
+        return `Dentro hay ${d.interior.temp.toFixed(1)} °C y ${d.interior.hr}% HR (${d.interior.ha.toFixed(1)} g/m³). Fuera hay ${d.exterior.temp.toFixed(1)} °C y ${d.exterior.hr}% HR (${d.exterior.ha.toFixed(1)} g/m³).`;
+      }
+
+      // 7. Resumen / saludo
+      if (q.includes("resumen") || q.includes("hola") || q.includes("estado") || q.includes("como esta")) {
+        return `En casa: ${d.interior.temp.toFixed(1)} °C y ${d.interior.hr}% HR. Fuera: ${d.exterior.temp.toFixed(1)} °C y ${d.exterior.hr}% HR. Recomendación: ${d.recomendar_abrir ? "abre ventanas" : "deja cerrado"}.`;
+      }
+
+      return "Puedo decirte si compensa ventilar, si se seca la ropa hoy, el riesgo de condensación, la última ventilación, la batería de los sensores o el tiempo en Vigo. ¡Prueba con uno de los botones de abajo!";
+    }
+
     async function fetchVigoWeather() {
       try {
         const url = "https://api.open-meteo.com/v1/forecast?latitude=42.2406&longitude=-8.7207&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FMadrid&forecast_days=5";
@@ -803,7 +975,6 @@
     fetchVigoWeather();
     setInterval(fetchVigoWeather, 900000);
 
-    // Gráfica SVG interactiva (mantiene aspecto limpio en reposo y muestra valor + hora al tocar/deslizar)
     function formatPointHour(ts) {
       if (!ts) return "";
       const ms = ts > 1e12 ? ts : (ts > 1700000000 ? ts * 1000 : 0);
@@ -910,6 +1081,7 @@
     document.getElementById("btn-vigo").addEventListener("click", () => openSheet("vigo"));
     document.getElementById("btn-cfg").addEventListener("click", () => openSheet("config"));
     document.getElementById("btn-vent").addEventListener("click", () => openSheet("vent"));
+    document.getElementById("btn-chat").addEventListener("click", () => openSheet("chat"));
 
     function updateTimeDisplay() {
       if (!lastTimestampMs) return;
@@ -940,6 +1112,68 @@
     function renderSheet(type) {
       const titleEl = document.getElementById("sheet-title");
       const bodyEl = document.getElementById("sheet-body");
+
+      if (type === "chat") {
+        titleEl.textContent = "Asistente Clima";
+        const msgsHtml = chatHistory.map(m => `<div class="msg ${m.role}">${m.text}</div>`).join("");
+        const chips = ["¿Ventilo ahora?", "¿Tiendo la ropa?", "Resumen", "Tiempo Vigo", "Condensación", "Última ventilación"];
+        const chipsHtml = chips.map(c => `<button class="chip" data-q="${c}">${c}</button>`).join("");
+
+        bodyEl.innerHTML = `
+          <div class="chat-wrap">
+            <div id="chat-messages" class="chat-messages">${msgsHtml}</div>
+            <div class="chat-chips">${chipsHtml}</div>
+            <div class="chat-input-row">
+              <input id="chat-input" class="chat-input" type="text" placeholder="Escribe o habla..." autocomplete="off" />
+              <button id="btn-mic" class="chat-act-btn" title="Hablar">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+              </button>
+              <button id="btn-send" class="chat-act-btn send" title="Enviar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </button>
+            </div>
+          </div>`;
+
+        const box = document.getElementById("chat-messages");
+        box.scrollTop = box.scrollHeight;
+
+        const sendMsg = (text) => {
+          const clean = text.trim();
+          if (!clean) return;
+          chatHistory.push({ role: "user", text: clean });
+          chatHistory.push({ role: "bot", text: answerAssistant(clean) });
+          if (chatHistory.length > 24) chatHistory = chatHistory.slice(-24);
+          renderSheet("chat");
+        };
+
+        const input = document.getElementById("chat-input");
+        document.getElementById("btn-send").addEventListener("click", () => sendMsg(input.value));
+        input.addEventListener("keydown", (e) => { if (e.key === "Enter") sendMsg(input.value); });
+        bodyEl.querySelectorAll(".chip").forEach(btn => btn.addEventListener("click", () => sendMsg(btn.dataset.q)));
+
+        // Reconocimiento de voz (Web Speech API)
+        const micBtn = document.getElementById("btn-mic");
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          micBtn.style.display = "none";
+        } else {
+          micBtn.addEventListener("click", () => {
+            const rec = new SpeechRec();
+            rec.lang = "es-ES";
+            rec.interimResults = false;
+            micBtn.classList.add("listening");
+            rec.onresult = (e) => {
+              micBtn.classList.remove("listening");
+              const spoken = e.results[0][0].transcript;
+              sendMsg(spoken);
+            };
+            rec.onerror = () => micBtn.classList.remove("listening");
+            rec.onend = () => micBtn.classList.remove("listening");
+            rec.start();
+          });
+        }
+        return;
+      }
 
       if (type === "vigo") {
         titleEl.textContent = "El Tiempo en Vigo";
@@ -1280,7 +1514,7 @@
       const fQuotes = d.recomendar_abrir ? FRASES.abrir : FRASES.cerrar;
       document.getElementById("footer-quote").textContent = fQuotes[0];
 
-      if (activeSheet && activeSheet !== "config" && activeSheet !== "vigo") renderSheet(activeSheet);
+      if (activeSheet && !["config", "vigo", "chat"].includes(activeSheet)) renderSheet(activeSheet);
     });
 
     setInterval(updateTimeDisplay, 30000);
