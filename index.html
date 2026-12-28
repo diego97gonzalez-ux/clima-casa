@@ -916,7 +916,10 @@
       const diffSec = Math.max(0, Math.floor((Date.now() - lastTimestampMs) / 1000));
       const dot = document.getElementById("status-dot");
       const statusText = document.getElementById("status-text");
-      if (diffSec < 300) {
+      if (currentData && currentData.error) {
+        dot.className = "dot stale";
+        statusText.textContent = "Error de conexión";
+      } else if (diffSec < 2400) { // 40 minutos (el ESP32 despierta cada 30 min)
         dot.className = "dot online";
         statusText.textContent = diffSec < 60 ? "En vivo · ahora" : `En vivo · hace ${Math.floor(diffSec / 60)} min`;
       } else {
@@ -1222,6 +1225,11 @@
       document.getElementById("hero-pill").textContent = d.recomendar_abrir ? "Óptimo" : "Cerrado";
       document.getElementById("estado").textContent = d.recomendar_abrir ? "Abre ventanas" : "Deja cerrado";
       document.getElementById("motivo").textContent = d.motivo || "";
+      if (d.error) {
+        document.getElementById("status-dot").className = "dot stale";
+        document.getElementById("status-text").textContent = "Error de conexión";
+        document.getElementById("motivo").textContent = "⚠️ " + d.error;
+      }
       document.getElementById("diff-ha").textContent = (diffHA >= 0 ? `-${diffHA.toFixed(1)}` : `+${Math.abs(diffHA).toFixed(1)}`) + " g/m³";
       document.getElementById("hero-icon").innerHTML = d.recomendar_abrir ? ICON_WIND : ICON_LOCK;
 
